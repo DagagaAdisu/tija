@@ -1,0 +1,6286 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0e1621">
+  <title>Tija | Personal productivity</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%234b988b'/%3E%3Cpath d='M14 18h36M25 18v30m14-18h11m-11 12h8' fill='none' stroke='%23fff' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <style>
+    /* # App styling */
+    :root {
+      color-scheme: dark;
+      --canvas: #0e1621;
+      --sidebar: #17212b;
+      --surface: #192633;
+      --surface-raised: #1d2b39;
+      --surface-hover: #213142;
+      --line: #344657;
+      --line-soft: #293a4a;
+      --text: #f3f5f8;
+      --text-soft: #d1d9e1;
+      --muted: #a7b3bf;
+      --muted-soft: #97a6b4;
+      --muted-dim: #8292a1;
+      --accent: #4b988b;
+      --accent-hover: #61b29f;
+      --accent-text: #92d4c2;
+      --accent-soft: rgba(75, 152, 139, 0.2);
+      --good: #78d5ae;
+      --good-soft: rgba(80, 196, 154, 0.15);
+      --warning: #e1b265;
+      --warning-soft: rgba(225, 166, 76, 0.15);
+      --danger: #ec9aa5;
+      --danger-soft: rgba(228, 120, 137, 0.15);
+      --radius: 12px;
+      --sidebar-width: 288px;
+      --focus-ring: #b1eadb;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    html,
+    body {
+      width: 100%;
+      min-width: 320px;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+    }
+
+    body {
+      background: var(--canvas);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 14px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+    }
+
+    button {
+      color: inherit;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible,
+    [tabindex="-1"]:focus-visible {
+      outline: 2px solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    .icon {
+      display: block;
+      width: 18px;
+      height: 18px;
+      flex: 0 0 auto;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .app-shell {
+      position: relative;
+      display: grid;
+      grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+      width: 100%;
+      height: 100dvh;
+      min-height: 0;
+      overflow: hidden;
+      background: var(--canvas);
+    }
+
+    .app-shell.sidebar-collapsed {
+      grid-template-columns: 0 minmax(0, 1fr);
+    }
+
+    .app-shell.sidebar-collapsed .sidebar {
+      visibility: hidden;
+    }
+
+    .sidebar-resize-handle {
+      position: absolute;
+      z-index: 30;
+      top: 0;
+      bottom: 0;
+      left: calc(var(--sidebar-width) - 4px);
+      width: 8px;
+      cursor: col-resize;
+      touch-action: none;
+    }
+
+    .sidebar-resize-handle:hover,
+    .sidebar-resize-handle:focus-visible,
+    .sidebar-resize-handle.is-resizing {
+      background: rgba(199, 184, 242, 0.28);
+      outline: none;
+    }
+
+    .app-shell.sidebar-collapsed .sidebar-resize-handle {
+      left: 0;
+    }
+
+    .sidebar {
+      position: relative;
+      z-index: 20;
+      display: flex;
+      min-width: 0;
+      height: 100%;
+      flex-direction: column;
+      padding: 16px;
+      overflow: hidden;
+      background: var(--sidebar);
+      border-right: 1px solid var(--line);
+    }
+
+    .sidebar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 40px;
+      padding: 0 4px;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      display: grid;
+      width: 32px;
+      height: 32px;
+      flex: 0 0 auto;
+      place-items: center;
+      color: #fff;
+      background: var(--accent);
+      border: 1px solid rgba(226, 218, 255, 0.18);
+      border-radius: 10px;
+    }
+
+    .brand-mark svg {
+      width: 21px;
+      height: 21px;
+    }
+
+    .brand-name {
+      color: var(--text);
+      font-size: 17px;
+      font-weight: 740;
+      letter-spacing: -0.6px;
+    }
+
+    .icon-button,
+    .tiny-icon-button {
+      display: inline-grid;
+      flex: 0 0 auto;
+      place-items: center;
+      color: var(--muted);
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: color 140ms ease, background 140ms ease, border-color 140ms ease;
+    }
+
+    .icon-button {
+      width: 36px;
+      height: 36px;
+    }
+
+    .tiny-icon-button {
+      width: 32px;
+      height: 32px;
+    }
+
+    .icon-button:hover,
+    .tiny-icon-button:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.06);
+      border-color: rgba(255, 255, 255, 0.06);
+    }
+
+    .icon-button .icon {
+      width: 17px;
+      height: 17px;
+    }
+
+    .tiny-icon-button .icon {
+      width: 15px;
+      height: 15px;
+    }
+
+    .workspace-menu-wrap {
+      position: relative;
+    }
+
+    .workspace-menu {
+      position: absolute;
+      z-index: 100;
+      top: calc(100% + 8px);
+      right: 0;
+      width: 216px;
+      padding: 8px;
+      background: #202e3c;
+      border: 1px solid #3a4c5e;
+      border-radius: 12px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.36);
+    }
+
+    .workspace-menu button {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      min-height: 36px;
+      padding: 0 8px;
+      color: var(--text-soft);
+      text-align: left;
+      background: transparent;
+      border: 0;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 10px;
+    }
+
+    .workspace-menu button:hover {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.07);
+    }
+
+    .workspace-menu .icon {
+      width: 15px;
+      height: 15px;
+      color: var(--muted);
+    }
+
+    .identity-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      margin: 16px 0;
+      padding: 12px;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(185, 203, 221, 0.1);
+      border-radius: 12px;
+      width: 100%;
+      color: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .identity-card:hover {
+      background: rgba(255, 255, 255, 0.065);
+      border-color: rgba(185, 203, 221, 0.2);
+    }
+
+    .avatar {
+      position: relative;
+      display: grid;
+      width: 40px;
+      height: 40px;
+      flex: 0 0 auto;
+      place-items: center;
+      color: #f5f0ff;
+      background: linear-gradient(145deg, #66b6a3, #255c59);
+      border: 1px solid rgba(234, 223, 255, 0.24);
+      border-radius: 50%;
+      font-size: 11px;
+      font-weight: 760;
+    }
+
+    .avatar-status {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      width: 10px;
+      height: 10px;
+      background: var(--good);
+      border: 2px solid var(--sidebar);
+      border-radius: 50%;
+    }
+
+    .avatar img,
+    .profile-preview img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .identity-copy {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .identity-copy strong,
+    .identity-copy span {
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .identity-copy strong {
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 680;
+    }
+
+    .identity-copy span {
+      margin-top: 4px;
+      color: var(--muted-soft);
+      font-size: 9px;
+    }
+
+    .sidebar-label {
+      margin: 8px 8px;
+      color: var(--muted-soft);
+      font-size: 9px;
+      font-weight: 740;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .view-nav {
+      display: grid;
+      gap: 4px;
+    }
+
+    .view-link {
+      display: grid;
+      grid-template-columns: 20px minmax(0, 1fr) auto auto;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      min-height: 40px;
+      padding: 0 10px;
+      color: var(--muted);
+      text-align: left;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: color 140ms ease, background 140ms ease, border-color 140ms ease;
+    }
+
+    .view-link:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.045);
+    }
+
+    .view-link[aria-current="page"] {
+      color: #e8f6f3;
+      background: var(--accent-soft);
+      border-color: rgba(102, 182, 163, 0.18);
+    }
+
+    .view-link > .icon {
+      width: 16px;
+      height: 16px;
+      color: var(--muted-soft);
+    }
+
+    .view-link[aria-current="page"] > .icon {
+      color: var(--accent-text);
+    }
+
+    .view-link-label {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 10px;
+      font-weight: 590;
+    }
+
+    .nav-count {
+      display: inline-grid;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 5px;
+      place-items: center;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(182, 199, 216, 0.1);
+      border-radius: 6px;
+      font-size: 9px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .view-link[aria-current="page"] .nav-count {
+      color: #bde8dc;
+      background: rgba(102, 182, 163, 0.15);
+      border-color: rgba(102, 182, 163, 0.17);
+    }
+
+    .nav-draft {
+      color: var(--warning);
+      font-size: 8px;
+      font-weight: 650;
+    }
+
+    .projects-section {
+      display: flex;
+      min-height: 0;
+      flex: 1;
+      flex-direction: column;
+      margin-top: 24px;
+      overflow: hidden;
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 0 4px 8px 8px;
+    }
+
+    .section-heading .sidebar-label {
+      margin: 0;
+    }
+
+    .project-list {
+      display: grid;
+      gap: 4px;
+      min-height: 0;
+      padding: 0 2px 8px;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: #3b4c5c transparent;
+    }
+
+    .project-nav {
+      display: grid;
+      grid-template-columns: 12px minmax(0, 1fr) auto auto;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      min-height: 38px;
+      padding: 0 9px;
+      color: var(--muted);
+      text-align: left;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 140ms ease, color 140ms ease;
+    }
+
+    .project-nav:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.045);
+    }
+
+    .project-nav[aria-current="page"] {
+      color: #e8f6f3;
+      background: var(--accent-soft);
+      border-color: rgba(102, 182, 163, 0.16);
+    }
+
+    .project-dot {
+      width: 7px;
+      height: 7px;
+      background: var(--accent-text);
+      border-radius: 50%;
+    }
+
+    .project-marker {
+      display: grid;
+      width: 20px;
+      height: 20px;
+      place-items: center;
+      color: var(--accent-text);
+      background: var(--accent-soft);
+      border: 1px solid rgba(102, 182, 163, 0.14);
+      border-radius: 6px;
+    }
+
+    .project-marker .icon {
+      width: 12px;
+      height: 12px;
+    }
+
+    .project-nav[data-project-view="work"] .project-marker {
+      color: #86c9ec;
+      background: rgba(89, 163, 203, 0.13);
+    }
+
+    .project-nav[data-project-view="personal"] .project-marker {
+      color: #edb978;
+      background: rgba(214, 153, 77, 0.13);
+    }
+
+    .project-nav[data-project-view="learning"] .project-marker {
+      color: #8bd2ad;
+      background: rgba(80, 196, 154, 0.13);
+    }
+
+    .project-nav-name {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 10px;
+      font-weight: 570;
+    }
+
+    .project-count {
+      color: var(--muted-soft);
+      font-size: 9px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .project-empty {
+      padding: 8px;
+      color: var(--muted);
+      font-size: 9px;
+      line-height: 1.5;
+    }
+
+    .sidebar-footer {
+      min-height: 40px;
+      margin-top: auto;
+      padding-top: 8px;
+      border-top: 1px solid rgba(190, 208, 226, 0.12);
+    }
+
+    .save-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 28px;
+      padding: 0 4px;
+      color: var(--muted);
+      font-size: 9px;
+    }
+
+    .save-status-mark {
+      display: inline-grid;
+      width: 16px;
+      height: 16px;
+      flex: 0 0 auto;
+      place-items: center;
+    }
+
+    .save-status-mark .icon {
+      width: 13px;
+      height: 13px;
+    }
+
+    .save-status.saved .save-status-mark,
+    .save-status.offline .save-status-mark {
+      color: var(--good);
+    }
+
+    .save-status.error .save-status-mark {
+      color: var(--danger);
+    }
+
+    .save-status.saving .save-status-mark {
+      width: 12px;
+      height: 12px;
+      margin: 0 2px;
+      border: 2px solid #687989;
+      border-top-color: var(--accent-text);
+      border-radius: 50%;
+      animation: spin 800ms linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .main-pane {
+      display: flex;
+      min-width: 0;
+      min-height: 0;
+      height: 100%;
+      flex-direction: column;
+      overflow: hidden;
+      background: var(--canvas);
+    }
+
+    .topbar {
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 56px;
+      padding: 0 24px;
+      background: var(--sidebar);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .mobile-menu-button {
+      display: inline-grid;
+    }
+
+    .workspace-mark {
+      display: grid;
+      width: 30px;
+      height: 30px;
+      flex: 0 0 auto;
+      place-items: center;
+      color: var(--accent-text);
+      background: var(--accent-soft);
+      border: 1px solid rgba(102, 182, 163, 0.15);
+      border-radius: 9px;
+    }
+
+    .workspace-mark .icon {
+      width: 15px;
+      height: 15px;
+    }
+
+    .workspace-copy {
+      min-width: 0;
+    }
+
+    .workspace-copy strong,
+    .workspace-copy span {
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .workspace-copy strong {
+      color: var(--text-soft);
+      font-size: 10px;
+      font-weight: 650;
+    }
+
+    .workspace-copy span {
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: 8px;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .topbar-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 36px;
+      padding: 0 10px;
+      color: var(--muted);
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: color 140ms ease, background 140ms ease, border-color 140ms ease;
+    }
+
+    .topbar-button:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.06);
+      border-color: rgba(182, 199, 216, 0.1);
+    }
+
+    .topbar-button .icon {
+      width: 15px;
+      height: 15px;
+    }
+
+    .topbar-button span {
+      font-size: 9px;
+      font-weight: 590;
+    }
+
+    kbd {
+      padding: 3px 5px;
+      color: var(--muted);
+      background: #202e3b;
+      border: 1px solid #3a4b5b;
+      border-radius: 5px;
+      font-family: inherit;
+      font-size: 8px;
+      white-space: nowrap;
+    }
+
+    .workspace-scroll {
+      min-height: 0;
+      flex: 1;
+      overflow: auto;
+      scrollbar-width: thin;
+      scrollbar-color: #394b5c transparent;
+      background: var(--canvas);
+    }
+
+    .main-content {
+      width: min(100%, 1080px);
+      margin: 0 auto;
+      padding: 20px 24px 24px;
+    }
+
+    .page-heading {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .page-heading-copy {
+      min-width: 0;
+    }
+
+    .page-date {
+      margin-bottom: 4px;
+      color: var(--muted);
+      font-size: 9px;
+      font-weight: 650;
+      letter-spacing: 0.65px;
+      text-transform: uppercase;
+    }
+
+    .page-heading h1 {
+      margin: 0;
+      color: var(--text);
+      font-size: 22px;
+      font-weight: 690;
+      letter-spacing: -0.55px;
+      line-height: 1.25;
+    }
+
+    .page-heading-side {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 0 0 auto;
+      padding-bottom: 2px;
+    }
+
+    .heading-view-icon {
+      display: grid;
+      width: 28px;
+      height: 28px;
+      place-items: center;
+      color: var(--accent-text);
+      background: var(--accent-soft);
+      border: 1px solid rgba(102, 182, 163, 0.12);
+      border-radius: 8px;
+    }
+
+    .heading-view-icon .icon {
+      width: 14px;
+      height: 14px;
+    }
+
+    .task-panel {
+      overflow: hidden;
+      background: var(--surface);
+      border: 1px solid #394b5c;
+      border-radius: var(--radius);
+    }
+
+    .task-panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 56px;
+      padding: 8px 16px;
+      border-bottom: 1px solid #324456;
+    }
+
+    .task-panel-title {
+      min-width: 0;
+    }
+
+    .task-panel-title h2 {
+      margin: 0;
+      color: var(--text-soft);
+      font-size: 11px;
+      font-weight: 680;
+    }
+
+    .task-panel-title p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 9px;
+    }
+
+    .sort-control {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex: 0 0 auto;
+      color: var(--muted);
+    }
+
+    .sort-control .icon {
+      width: 14px;
+      height: 14px;
+    }
+
+    .sort-select {
+      min-height: 32px;
+      max-width: 144px;
+      padding: 0 8px;
+      color: var(--text-soft);
+      background: #1b2936;
+      border: 1px solid #3b4d5f;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 9px;
+    }
+
+    .sort-select:hover {
+      border-color: #53677a;
+    }
+
+    .task-list {
+      padding: 0 16px 8px;
+    }
+
+    .task-group {
+      padding-top: 8px;
+    }
+
+    .date-separator {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin: 6px 0 8px;
+      color: var(--muted);
+      font-size: 8px;
+      font-weight: 700;
+      letter-spacing: 0.75px;
+      text-transform: uppercase;
+    }
+
+    .date-separator::before,
+    .date-separator::after {
+      width: min(88px, 15%);
+      height: 1px;
+      background: #3a4b5c;
+      content: "";
+    }
+
+    .date-separator-count {
+      display: inline-grid;
+      min-width: 18px;
+      height: 18px;
+      margin-left: -4px;
+      padding: 0 4px;
+      place-items: center;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.055);
+      border: 1px solid rgba(182, 199, 216, 0.1);
+      border-radius: 6px;
+      font-size: 8px;
+      letter-spacing: 0;
+    }
+
+    .task-rows {
+      display: grid;
+    }
+
+    .task-row {
+      display: grid;
+      grid-template-columns: 24px minmax(0, 1fr) 32px;
+      align-items: center;
+      gap: 12px;
+      min-height: 64px;
+      padding: 8px 4px;
+      border-bottom: 1px solid rgba(184, 203, 222, 0.11);
+      transition: background 140ms ease;
+    }
+
+    .task-row:last-child {
+      border-bottom-color: transparent;
+    }
+
+    .task-row:hover {
+      background: rgba(255, 255, 255, 0.025);
+    }
+
+    .task-row.is-selected {
+      background: rgba(75, 152, 139, 0.11);
+      box-shadow: inset 2px 0 0 var(--accent);
+    }
+
+    .task-row.is-complete .task-title-button {
+      color: var(--muted);
+      text-decoration: line-through;
+      text-decoration-color: #8492a0;
+    }
+
+    .task-row.is-highlighted {
+      background: rgba(75, 152, 139, 0.16);
+      box-shadow: inset 2px 0 0 var(--accent-text);
+    }
+
+    .task-check {
+      display: grid;
+      width: 20px;
+      height: 20px;
+      place-items: center;
+      color: #fff;
+      background: #192633;
+      border: 1.5px solid #8392a0;
+      border-radius: 50%;
+      cursor: pointer;
+      transition: background 140ms ease, border-color 140ms ease, transform 140ms ease;
+    }
+
+    .task-check:hover {
+      border-color: var(--accent-text);
+      transform: scale(1.06);
+    }
+
+    .task-check.checked {
+      background: #347e65;
+      border-color: var(--good);
+    }
+
+    .task-check .icon {
+      width: 11px;
+      height: 11px;
+      stroke-width: 2.4;
+    }
+
+    .task-info {
+      min-width: 0;
+    }
+
+    .task-title-button {
+      display: block;
+      width: fit-content;
+      max-width: 100%;
+      padding: 0;
+      overflow: hidden;
+      color: #e8edf2;
+      text-align: left;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      background: transparent;
+      border: 0;
+      cursor: text;
+      font-size: 10px;
+      font-weight: 630;
+    }
+
+    .task-title-button:hover {
+      color: #bde8dc;
+    }
+
+    .task-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px 12px;
+      min-width: 0;
+      margin-top: 6px;
+    }
+
+    .task-project {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+      max-width: 190px;
+      color: var(--muted);
+      font-size: 8px;
+      white-space: nowrap;
+    }
+
+    .task-project .project-dot {
+      width: 6px;
+      height: 6px;
+    }
+
+    .task-project-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .task-due-button {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+      min-height: 28px;
+      padding: 0;
+      color: var(--muted);
+      background: transparent;
+      border: 0;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 8px;
+      white-space: nowrap;
+    }
+
+    .task-due-button:hover {
+      color: #e5eaf0;
+    }
+
+    .task-due-button .icon {
+      width: 12px;
+      height: 12px;
+      color: var(--muted);
+    }
+
+    .task-due-button.is-overdue,
+    .task-due-button.is-overdue .icon {
+      color: var(--danger);
+    }
+
+    .due-time {
+      color: var(--muted-soft);
+    }
+
+    .priority-tag {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 52px;
+      min-height: 28px;
+      padding: 0 7px;
+      color: #b1bdc9;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(182, 199, 216, 0.15);
+      border-radius: 7px;
+      cursor: pointer;
+      font-size: 8px;
+      font-weight: 650;
+      white-space: nowrap;
+    }
+
+    .priority-tag:hover {
+      background: rgba(255, 255, 255, 0.09);
+      border-color: #617284;
+    }
+
+    .priority-tag.priority-high {
+      color: #f0a2ac;
+      background: var(--danger-soft);
+      border-color: rgba(236, 154, 165, 0.22);
+    }
+
+    .priority-tag.priority-medium {
+      color: #e9c17c;
+      background: var(--warning-soft);
+      border-color: rgba(225, 178, 101, 0.22);
+    }
+
+    .priority-tag.priority-low {
+      color: #b1bdc9;
+    }
+
+    .priority-tag.priority-none {
+      color: var(--muted);
+    }
+
+    .task-menu-button {
+      display: grid;
+      width: 32px;
+      height: 32px;
+      place-items: center;
+      color: var(--muted);
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      opacity: 0.65;
+      cursor: pointer;
+      transition: color 140ms ease, background 140ms ease, opacity 140ms ease;
+    }
+
+    .task-row:hover .task-menu-button,
+    .task-menu-button:focus-visible {
+      opacity: 1;
+    }
+
+    .task-menu-button:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.07);
+    }
+
+    .task-menu-button .icon {
+      width: 16px;
+      height: 16px;
+    }
+
+    .inline-title-input {
+      display: block;
+      width: min(100%, 600px);
+      min-width: 180px;
+      min-height: 28px;
+      padding: 2px 6px;
+      color: var(--text);
+      background: #111c26;
+      border: 1px solid #5ba998;
+      border-radius: 6px;
+      font-size: 10px;
+      font-weight: 620;
+    }
+
+    .inline-due-editor {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .inline-due-editor input {
+      min-height: 32px;
+      padding: 0 6px;
+      color: var(--text-soft);
+      color-scheme: dark;
+      background: #111c26;
+      border: 1px solid #465a6c;
+      border-radius: 6px;
+      font-size: 8px;
+    }
+
+    .inline-due-editor input[type="date"] {
+      width: 130px;
+    }
+
+    .inline-due-editor input[type="time"] {
+      width: 98px;
+    }
+
+    .inline-edit-action {
+      display: grid;
+      width: 32px;
+      height: 32px;
+      place-items: center;
+      color: var(--muted);
+      background: #1c2a38;
+      border: 1px solid #405466;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .inline-edit-action:hover {
+      color: #fff;
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .inline-edit-action.cancel:hover {
+      background: #354657;
+      border-color: #53677a;
+    }
+
+    .inline-edit-action .icon {
+      width: 13px;
+      height: 13px;
+    }
+
+    .priority-select-inline {
+      min-height: 32px;
+      padding: 0 6px;
+      color: var(--text-soft);
+      background: #111c26;
+      border: 1px solid #5ba998;
+      border-radius: 6px;
+      font-size: 8px;
+    }
+
+    .empty-state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 36px 16px 32px;
+      text-align: center;
+    }
+
+    .empty-icon {
+      display: grid;
+      width: 40px;
+      height: 40px;
+      margin-bottom: 12px;
+      place-items: center;
+      color: var(--accent-text);
+      background: var(--accent-soft);
+      border: 1px solid rgba(102, 182, 163, 0.15);
+      border-radius: 12px;
+    }
+
+    .empty-icon .icon {
+      width: 18px;
+      height: 18px;
+    }
+
+    .empty-state h3 {
+      margin: 0;
+      color: var(--text-soft);
+      font-size: 11px;
+      font-weight: 660;
+    }
+
+    .empty-state p {
+      max-width: 300px;
+      margin: 7px 0 0;
+      color: var(--muted);
+      font-size: 9px;
+      line-height: 1.55;
+    }
+
+    .composer-footer {
+      z-index: 4;
+      padding: 8px 24px 10px;
+      background: var(--sidebar);
+      border-top: 1px solid var(--line);
+    }
+
+    .composer-inner {
+      width: min(100%, 1032px);
+      margin: 0 auto;
+    }
+
+    .composer-card {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      min-height: 44px;
+      padding: 5px 6px 5px 12px;
+      background: #101b25;
+      border: 1px solid #3a4d5f;
+      border-radius: 10px;
+      transition: border-color 140ms ease, box-shadow 140ms ease;
+    }
+
+    .composer-card:focus-within {
+      border-color: #58a18f;
+      box-shadow: 0 0 0 2px rgba(75, 152, 139, 0.2);
+    }
+
+    .composer-input {
+      display: block;
+      width: 100%;
+      min-width: 0;
+      min-height: 32px;
+      max-height: 120px;
+      flex: 1;
+      padding: 7px 2px 5px;
+      overflow-y: auto;
+      color: var(--text);
+      background: transparent;
+      border: 0;
+      outline: none;
+      resize: none;
+      font-size: 10px;
+      line-height: 1.45;
+    }
+
+    .composer-input::placeholder {
+      color: var(--muted);
+    }
+
+    .composer-send {
+      display: grid;
+      width: 34px;
+      height: 34px;
+      flex: 0 0 auto;
+      place-items: center;
+      color: #fff;
+      background: var(--accent);
+      border: 1px solid rgba(152, 212, 196, 0.2);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 140ms ease, transform 140ms ease;
+    }
+
+    .composer-send:hover {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
+    }
+
+    .composer-send .icon {
+      width: 15px;
+      height: 15px;
+    }
+
+    .composer-options {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      padding: 8px 2px 0;
+    }
+
+    .composer-option {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 8px;
+    }
+
+    .composer-option select,
+    .composer-option input {
+      min-height: 28px;
+      padding: 0 7px;
+      color: var(--text-soft);
+      color-scheme: dark;
+      background: #111c26;
+      border: 1px solid #3c4e60;
+      border-radius: 7px;
+      font: inherit;
+    }
+
+    .composer-option select {
+      min-width: 82px;
+    }
+
+    .composer-option input[type="date"] {
+      width: 132px;
+    }
+
+    .composer-option input[type="time"] {
+      width: 96px;
+    }
+
+    .modal-backdrop,
+    .search-overlay,
+    .focus-backdrop {
+      position: fixed;
+      z-index: 1000;
+      inset: 0;
+      display: grid;
+      padding: 16px;
+      place-items: center;
+      background: rgba(3, 8, 14, 0.72);
+      backdrop-filter: blur(4px);
+    }
+
+    .modal-dialog,
+    .search-dialog,
+    .focus-dialog {
+      width: min(100%, 520px);
+      max-height: min(90vh, 760px);
+      overflow: auto;
+      background: #192633;
+      border: 1px solid #405365;
+      border-radius: 14px;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.48);
+      animation: pop-in 150ms ease-out;
+    }
+
+    @keyframes pop-in {
+      from { opacity: 0; transform: translateY(6px) scale(0.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .modal-dialog {
+      padding: 20px;
+    }
+
+    .modal-heading {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .modal-eyebrow {
+      margin-bottom: 5px;
+      color: var(--accent-text);
+      font-size: 8px;
+      font-weight: 750;
+      letter-spacing: 0.9px;
+      text-transform: uppercase;
+    }
+
+    .modal-heading h2 {
+      margin: 0;
+      color: var(--text);
+      font-size: 17px;
+      font-weight: 690;
+      letter-spacing: -0.35px;
+    }
+
+    .modal-heading p {
+      margin: 5px 0 0;
+      color: var(--muted);
+      font-size: 9px;
+      line-height: 1.5;
+    }
+
+    .modal-close {
+      display: grid;
+      width: 32px;
+      height: 32px;
+      flex: 0 0 auto;
+      place-items: center;
+      color: var(--muted);
+      background: #22313f;
+      border: 1px solid #354859;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .modal-close:hover {
+      color: #fff;
+      background: #2b3d4d;
+    }
+
+    .modal-close .icon {
+      width: 15px;
+      height: 15px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .form-field {
+      display: grid;
+      gap: 6px;
+      min-width: 0;
+      margin-bottom: 12px;
+    }
+
+    .form-field > span {
+      color: var(--text-soft);
+      font-size: 9px;
+      font-weight: 640;
+    }
+
+    .form-field input,
+    .form-field select,
+    .form-field textarea {
+      width: 100%;
+      min-width: 0;
+      min-height: 38px;
+      padding: 0 9px;
+      color: var(--text-soft);
+      color-scheme: dark;
+      background: #111c26;
+      border: 1px solid #3c4e60;
+      border-radius: 8px;
+      outline: none;
+      font-size: 9px;
+      transition: border-color 140ms ease, box-shadow 140ms ease;
+    }
+
+    .form-field textarea {
+      min-height: 76px;
+      padding: 8px 9px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    .form-field input:focus,
+    .form-field select:focus,
+    .form-field textarea:focus {
+      border-color: #70baa9;
+      box-shadow: 0 0 0 3px rgba(75, 152, 139, 0.17);
+    }
+
+    .form-field input::placeholder,
+    .form-field textarea::placeholder {
+      color: var(--muted-dim);
+    }
+
+    .modal-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 4px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(190, 208, 226, 0.12);
+    }
+
+    .modal-footer-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-left: auto;
+    }
+
+    .primary-button,
+    .secondary-button,
+    .danger-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 34px;
+      padding: 0 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 9px;
+      font-weight: 630;
+      transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
+    }
+
+    .primary-button {
+      color: #fff;
+      background: var(--accent);
+      border: 1px solid #8876c7;
+    }
+
+    .primary-button:hover {
+      background: var(--accent-hover);
+    }
+
+    .secondary-button {
+      color: var(--text-soft);
+      background: #202f3d;
+      border: 1px solid #3c4f61;
+    }
+
+    .secondary-button:hover {
+      color: #fff;
+      background: #293b4b;
+      border-color: #53677a;
+    }
+
+    .danger-button {
+      color: var(--danger);
+      background: transparent;
+      border: 1px solid transparent;
+    }
+
+    .danger-button:hover {
+      background: var(--danger-soft);
+      border-color: rgba(236, 154, 165, 0.16);
+    }
+
+    .primary-button .icon,
+    .secondary-button .icon,
+    .danger-button .icon {
+      width: 14px;
+      height: 14px;
+    }
+
+    .search-overlay {
+      z-index: 950;
+      align-items: start;
+      padding-top: min(14vh, 120px);
+    }
+
+    .search-dialog {
+      overflow: hidden;
+    }
+
+    .search-input-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px;
+      border-bottom: 1px solid #354859;
+    }
+
+    .search-input-row > .icon {
+      width: 17px;
+      height: 17px;
+      color: var(--accent-text);
+    }
+
+    .search-input-row input {
+      min-width: 0;
+      flex: 1;
+      color: var(--text);
+      background: transparent;
+      border: 0;
+      outline: none;
+      font-size: 10px;
+    }
+
+    .search-input-row input::placeholder {
+      color: var(--muted);
+    }
+
+    .search-results {
+      max-height: 420px;
+      padding: 8px;
+      overflow: auto;
+    }
+
+    .search-section-label {
+      padding: 8px 8px 5px;
+      color: var(--muted);
+      font-size: 8px;
+      font-weight: 730;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+    }
+
+    .search-hint {
+      padding: 12px 10px;
+      color: var(--muted);
+      font-size: 9px;
+      line-height: 1.5;
+    }
+
+    .search-result {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      width: 100%;
+      min-height: 48px;
+      padding: 7px 8px;
+      text-align: left;
+      background: transparent;
+      border: 0;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .search-result:hover {
+      background: var(--accent-soft);
+    }
+
+    .search-result-icon {
+      display: grid;
+      width: 30px;
+      height: 30px;
+      flex: 0 0 auto;
+      place-items: center;
+      color: var(--accent-text);
+      background: rgba(75, 152, 139, 0.18);
+      border-radius: 8px;
+    }
+
+    .search-result-icon .icon {
+      width: 15px;
+      height: 15px;
+    }
+
+    .search-result-copy {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .search-result-copy strong,
+    .search-result-copy small {
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .search-result-copy strong {
+      color: var(--text-soft);
+      font-size: 9px;
+      font-weight: 640;
+    }
+
+    .search-result-copy small {
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 8px;
+    }
+
+    .search-result > .icon {
+      width: 14px;
+      height: 14px;
+      color: var(--muted);
+    }
+
+    .search-footer {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 32px;
+      padding: 0 14px;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.025);
+      border-top: 1px solid rgba(190, 208, 226, 0.1);
+      font-size: 8px;
+    }
+
+    .search-footer .icon {
+      width: 13px;
+      height: 13px;
+      color: var(--accent-text);
+    }
+
+    .context-menu {
+      position: fixed;
+      z-index: 1100;
+      width: 200px;
+      padding: 6px;
+      background: #202e3c;
+      border: 1px solid #405365;
+      border-radius: 10px;
+      box-shadow: 0 16px 44px rgba(0, 0, 0, 0.48);
+    }
+
+    .context-menu button {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      width: 100%;
+      min-height: 36px;
+      padding: 0 8px;
+      color: var(--text-soft);
+      text-align: left;
+      background: transparent;
+      border: 0;
+      border-radius: 7px;
+      cursor: pointer;
+      font-size: 9px;
+    }
+
+    .context-menu button:hover {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.07);
+    }
+
+    .context-menu button.danger {
+      color: var(--danger);
+    }
+
+    .context-menu button.danger:hover {
+      background: var(--danger-soft);
+    }
+
+    .context-menu .icon {
+      width: 14px;
+      height: 14px;
+      color: var(--muted);
+    }
+
+    .context-menu button.danger .icon {
+      color: inherit;
+    }
+
+    .context-separator {
+      height: 1px;
+      margin: 5px 3px;
+      background: rgba(190, 208, 226, 0.13);
+    }
+
+    .focus-backdrop {
+      z-index: 1050;
+    }
+
+    .productivity-page {
+      display: grid;
+      gap: 16px;
+    }
+
+    .productivity-intro,
+    .productivity-card {
+      padding: 20px;
+      background: var(--surface);
+      border: 1px solid #394b5c;
+      border-radius: var(--radius);
+    }
+
+    .productivity-intro {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      background:
+        radial-gradient(ellipse at 100% 0, rgba(75, 152, 139, 0.2), transparent 48%),
+        var(--surface);
+    }
+
+    .productivity-eyebrow {
+      margin: 0 0 8px;
+      color: var(--accent-text);
+      font-size: 10px;
+      font-weight: 740;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .productivity-intro h2,
+    .productivity-card h2 {
+      margin: 0;
+      color: var(--text);
+      font-size: 18px;
+      font-weight: 680;
+      letter-spacing: -0.35px;
+    }
+
+    .productivity-intro p,
+    .productivity-card > p {
+      max-width: 620px;
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .productivity-action {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 42px;
+      flex: 0 0 auto;
+      padding: 0 14px;
+      color: #fff;
+      background: var(--accent);
+      border: 1px solid #5ba998;
+      border-radius: 9px;
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 660;
+    }
+
+    .productivity-action:hover {
+      background: var(--accent-hover);
+    }
+
+    .productivity-action .icon {
+      width: 16px;
+      height: 16px;
+    }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .focus-page {
+      display: grid;
+      gap: 20px;
+      padding-top: clamp(18px, 7vh, 58px);
+    }
+
+    .focus-pomodoro-card {
+      width: min(100%, 560px);
+      margin: 0 auto;
+      padding: 20px 24px;
+      text-align: center;
+      background:
+        radial-gradient(ellipse at 50% 0, rgba(75, 152, 139, 0.16), transparent 58%),
+        var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.18);
+    }
+
+    .focus-pomodoro-heading span {
+      color: var(--accent-text);
+      font-size: 8px;
+      font-weight: 740;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+    }
+
+    .focus-pomodoro-heading h2 {
+      margin: 4px 0 0;
+      color: var(--text);
+      font-size: 18px;
+      font-weight: 680;
+    }
+
+    .focus-page .metric-grid {
+      width: min(100%, 860px);
+      margin: 0 auto;
+    }
+
+    .metric-card {
+      min-width: 0;
+      padding: 16px;
+      background: var(--surface);
+      border: 1px solid #394b5c;
+      border-radius: 12px;
+    }
+
+    .metric-label {
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 600;
+    }
+
+    .metric-value {
+      display: block;
+      margin-top: 8px;
+      color: var(--text);
+      font-size: 25px;
+      font-variant-numeric: tabular-nums;
+      font-weight: 680;
+      letter-spacing: -0.8px;
+    }
+
+    .metric-detail {
+      display: block;
+      margin-top: 5px;
+      color: var(--muted-soft);
+      font-size: 10px;
+      line-height: 1.45;
+    }
+
+    .week-chart {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      align-items: end;
+      gap: 12px;
+      min-height: 170px;
+      margin-top: 20px;
+      padding-top: 12px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .week-chart-day {
+      display: grid;
+      grid-template-rows: 1fr auto;
+      justify-items: center;
+      gap: 8px;
+      height: 150px;
+      color: var(--muted);
+      font-size: 10px;
+    }
+
+    .week-chart-track {
+      display: flex;
+      width: min(100%, 38px);
+      height: 100%;
+      align-items: flex-end;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: 7px 7px 3px 3px;
+    }
+
+    .week-chart-bar {
+      width: 100%;
+      min-height: 3px;
+      background: linear-gradient(180deg, #92d4c2, #4b988b);
+      border-radius: 7px 7px 3px 3px;
+    }
+
+    .quote-view {
+      display: grid;
+      gap: 18px;
+      width: min(100%, 920px);
+      margin: 0 auto;
+      padding-top: 22px;
+    }
+
+    .quote-stage {
+      display: grid;
+      grid-template-columns: 44px minmax(0, 1fr) 44px;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .quote-card {
+      position: relative;
+      display: flex;
+      min-height: 320px;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 34px clamp(22px, 5vw, 56px);
+      text-align: center;
+      background:
+        radial-gradient(ellipse at 50% 0, rgba(75, 152, 139, 0.16), transparent 62%),
+        var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.18);
+    }
+
+    .quote-card::before {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--accent-text), transparent);
+      content: "";
+    }
+
+    .quote-card-count,
+    .quote-card-kicker {
+      color: var(--accent-text);
+      font-size: 8px;
+      font-weight: 730;
+      letter-spacing: 1.1px;
+      text-transform: uppercase;
+    }
+
+    .quote-card blockquote {
+      max-width: 650px;
+      margin: 22px 0;
+      color: var(--text);
+      font-size: clamp(20px, 3vw, 30px);
+      font-weight: 600;
+      line-height: 1.45;
+      text-wrap: pretty;
+    }
+
+    .quote-card cite {
+      color: var(--text-soft);
+      font-size: 11px;
+      font-style: normal;
+      font-weight: 670;
+    }
+
+    .quote-source {
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: 9px;
+    }
+
+    .quote-nav-button {
+      display: grid;
+      width: 42px;
+      height: 42px;
+      place-items: center;
+      color: var(--muted-soft);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      cursor: pointer;
+      transition: color 140ms ease, border-color 140ms ease, background 140ms ease;
+    }
+
+    .quote-nav-button:hover {
+      color: var(--accent-text);
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .quote-nav-button .icon {
+      width: 17px;
+      height: 17px;
+    }
+
+    .quote-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 9px;
+    }
+
+    .quote-action-button {
+      display: inline-flex;
+      min-height: 38px;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 0 12px;
+      color: var(--text-soft);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      cursor: pointer;
+      font-size: 9px;
+      font-weight: 620;
+      transition: color 140ms ease, background 140ms ease, border-color 140ms ease;
+    }
+
+    .quote-action-button:hover,
+    .quote-action-button.is-active {
+      color: var(--accent-text);
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .quote-action-button .icon {
+      width: 14px;
+      height: 14px;
+    }
+
+    .quote-action-button:disabled,
+    .quote-nav-button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .quote-empty {
+      display: grid;
+      min-height: 260px;
+      align-content: center;
+      justify-items: center;
+      gap: 12px;
+      padding: 28px;
+      color: var(--muted);
+      text-align: center;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+    }
+
+    .quote-empty h2 {
+      margin: 0;
+      color: var(--text);
+      font-size: 17px;
+    }
+
+    .quote-empty p {
+      margin: 0;
+      font-size: 10px;
+    }
+
+    .profile-preview {
+      position: relative;
+      display: grid;
+      width: 64px;
+      height: 64px;
+      flex: 0 0 auto;
+      place-items: center;
+      overflow: hidden;
+      color: #fff7f0;
+      background: linear-gradient(145deg, #66b6a3, #255c59);
+      border: 1px solid rgba(234, 223, 255, 0.24);
+      border-radius: 50%;
+      font-size: 16px;
+      font-weight: 760;
+    }
+
+    .profile-editor-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .profile-editor-row .form-field {
+      flex: 1;
+      margin: 0;
+    }
+
+    .focus-custom-duration {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-left: 8px;
+      color: var(--muted);
+      font-size: 8px;
+    }
+
+    .focus-interval-config {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 10px;
+    }
+
+    .focus-interval-config .focus-custom-duration {
+      margin-left: 0;
+    }
+
+    .focus-custom-duration input {
+      width: 64px;
+      min-height: 30px;
+      padding: 0 7px;
+      color: var(--text);
+      background: #111c26;
+      border: 1px solid #3c4e60;
+      border-radius: 7px;
+      font-size: 9px;
+    }
+
+    .focus-dialog {
+      width: min(100%, 440px);
+      padding: 20px;
+    }
+
+    .focus-heading {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .focus-heading-copy {
+      min-width: 0;
+    }
+
+    .focus-heading-copy span {
+      display: block;
+      margin-bottom: 5px;
+      color: var(--accent-text);
+      font-size: 8px;
+      font-weight: 740;
+      letter-spacing: 0.9px;
+      text-transform: uppercase;
+    }
+
+    .focus-heading-copy h2 {
+      margin: 0;
+      color: var(--text);
+      font-size: 16px;
+      font-weight: 680;
+    }
+
+    .focus-task-card {
+      margin-top: 16px;
+      padding: 12px;
+      background: #121e29;
+      border: 1px solid #3b4e60;
+      border-radius: 10px;
+    }
+
+    .focus-task-label {
+      margin-bottom: 6px;
+      color: var(--muted);
+      font-size: 8px;
+      font-weight: 720;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+    }
+
+    .focus-task-title {
+      margin: 0;
+      color: var(--text-soft);
+      font-size: 11px;
+      font-weight: 640;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+
+    .focus-task-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 8px;
+    }
+
+    .focus-timer-wrap {
+      position: relative;
+      display: grid;
+      width: 164px;
+      height: 164px;
+      margin: 16px auto 12px;
+      place-items: center;
+    }
+
+    .focus-timer-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+
+    .focus-timer-track,
+    .focus-timer-progress {
+      fill: none;
+      stroke-width: 5;
+    }
+
+    .focus-timer-track {
+      stroke: #334555;
+    }
+
+    .focus-timer-progress {
+      stroke: var(--accent-text);
+      stroke-linecap: round;
+      stroke-dasharray: 439.82;
+      stroke-dashoffset: 0;
+      transition: stroke-dashoffset 250ms linear;
+    }
+
+    .focus-timer-center {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .focus-timer-display {
+      color: #f5f6f8;
+      font-size: 34px;
+      font-variant-numeric: tabular-nums;
+      font-weight: 560;
+      letter-spacing: -1.4px;
+    }
+
+    .focus-timer-status {
+      color: var(--muted);
+      font-size: 8px;
+      font-weight: 680;
+      letter-spacing: 0.7px;
+    }
+
+    .focus-timer-controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .focus-timer-toggle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-width: 152px;
+      min-height: 38px;
+      padding: 0 12px;
+      color: #fff;
+      background: var(--accent);
+      border: 1px solid #5ba998;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 9px;
+      font-weight: 670;
+    }
+
+    .focus-timer-toggle:hover {
+      background: var(--accent-hover);
+    }
+
+    .focus-timer-toggle .icon {
+      width: 14px;
+      height: 14px;
+    }
+
+    .focus-presets {
+      display: flex;
+      justify-content: center;
+      gap: 4px;
+      margin-top: 10px;
+    }
+
+    .focus-preset {
+      min-width: 46px;
+      min-height: 30px;
+      padding: 0 7px;
+      color: var(--muted);
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 7px;
+      cursor: pointer;
+      font-size: 8px;
+    }
+
+    .focus-preset:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .focus-preset.active {
+      color: #c7eee4;
+      background: var(--accent-soft);
+      border-color: rgba(102, 182, 163, 0.22);
+    }
+
+    .focus-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 18px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(190, 208, 226, 0.12);
+    }
+
+    .focus-footer button {
+      min-height: 34px;
+      font-size: 8px;
+    }
+
+    .focus-complete-button {
+      color: #a9e4c9;
+      background: var(--good-soft);
+      border: 1px solid rgba(120, 213, 174, 0.2);
+    }
+
+    .focus-complete-button:hover {
+      color: #d5f5e5;
+      background: rgba(80, 196, 154, 0.23);
+    }
+
+    .toast {
+      position: fixed;
+      z-index: 1200;
+      right: 16px;
+      bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      max-width: min(360px, calc(100vw - 32px));
+      padding: 10px 12px;
+      color: var(--text-soft);
+      background: #263747;
+      border: 1px solid #455a6c;
+      border-radius: 9px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.38);
+      font-size: 9px;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(6px);
+      transition: opacity 160ms ease, transform 160ms ease;
+    }
+
+    .toast.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .toast-symbol {
+      display: grid;
+      width: 22px;
+      height: 22px;
+      flex: 0 0 auto;
+      place-items: center;
+      color: var(--good);
+      background: var(--good-soft);
+      border-radius: 7px;
+    }
+
+    .toast-symbol .icon {
+      width: 13px;
+      height: 13px;
+    }
+
+    .sidebar-scrim {
+      display: none;
+    }
+
+    @media (max-width: 980px) {
+      :root {
+        --sidebar-width: 264px;
+      }
+
+      .main-content {
+        padding-right: 20px;
+        padding-left: 20px;
+      }
+
+      .topbar {
+        padding-right: 20px;
+        padding-left: 20px;
+      }
+
+      .composer-footer {
+        padding-right: 20px;
+        padding-left: 20px;
+      }
+    }
+
+    @media (max-width: 700px) {
+      .app-shell {
+        display: block;
+      }
+
+      .sidebar {
+        position: fixed;
+        z-index: 70;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        width: min(88vw, 320px);
+        height: 100dvh;
+        box-shadow: 16px 0 40px rgba(0, 0, 0, 0.4);
+        transform: translateX(-105%);
+        transition: transform 180ms ease;
+      }
+
+      .sidebar-resize-handle {
+        display: none;
+      }
+
+      .app-shell.sidebar-collapsed .sidebar {
+        visibility: visible;
+      }
+
+      body.sidebar-open .sidebar {
+        transform: translateX(0);
+      }
+
+      .sidebar-scrim:not([hidden]) {
+        position: fixed;
+        z-index: 60;
+        inset: 0;
+        display: block;
+        background: rgba(3, 8, 14, 0.6);
+        backdrop-filter: blur(2px);
+      }
+
+      .mobile-menu-button {
+        display: inline-grid;
+      }
+
+      .topbar {
+        min-height: 56px;
+        padding: 0 12px;
+      }
+
+      .topbar-left {
+        gap: 8px;
+      }
+
+      .topbar-actions {
+        gap: 4px;
+      }
+
+      .topbar-button {
+        width: 40px;
+        min-height: 40px;
+        padding: 0;
+      }
+
+      .topbar-button span,
+      .topbar-button kbd {
+        display: none;
+      }
+
+      .workspace-copy strong {
+        font-size: 9px;
+      }
+
+      .workspace-copy span {
+        font-size: 8px;
+      }
+
+      .main-content {
+        padding: 16px 12px 20px;
+      }
+
+      .page-heading {
+        margin-bottom: 12px;
+      }
+
+      .page-heading h1 {
+        font-size: 20px;
+      }
+
+      .task-panel-header {
+        min-height: 52px;
+        padding-right: 12px;
+        padding-left: 12px;
+      }
+
+      .task-list {
+        padding-right: 10px;
+        padding-left: 10px;
+      }
+
+      .task-row {
+        grid-template-columns: 44px minmax(0, 1fr) 44px;
+        gap: 8px;
+        min-height: 72px;
+        padding-right: 0;
+        padding-left: 0;
+      }
+
+      .task-check {
+        width: 40px;
+        height: 40px;
+      }
+
+      .task-menu-button {
+        width: 40px;
+        height: 40px;
+        opacity: 1;
+      }
+
+      .task-title-button {
+        font-size: 9px;
+      }
+
+      .task-meta {
+        gap: 2px 8px;
+      }
+
+      .task-project {
+        max-width: 145px;
+        min-height: 24px;
+        font-size: 8px;
+      }
+
+      .task-due-button {
+        min-height: 44px;
+        font-size: 8px;
+      }
+
+      .priority-tag {
+        min-height: 40px;
+      }
+
+      .sort-select {
+        min-height: 40px;
+      }
+
+      .composer-footer {
+        padding: 8px 12px 10px;
+      }
+
+      .composer-card {
+        min-height: 48px;
+      }
+
+      .composer-input {
+        min-height: 36px;
+        font-size: 10px;
+      }
+
+      .composer-send {
+        width: 40px;
+        height: 40px;
+      }
+
+      .view-link,
+      .project-nav {
+        min-height: 44px;
+      }
+
+      .icon-button,
+      .tiny-icon-button {
+        min-width: 40px;
+        min-height: 40px;
+      }
+
+      .modal-dialog,
+      .focus-dialog {
+        padding: 16px;
+      }
+
+      .modal-close {
+        width: 40px;
+        height: 40px;
+      }
+
+      .primary-button,
+      .secondary-button,
+      .danger-button,
+      .focus-footer button,
+      .focus-timer-toggle {
+        min-height: 44px;
+      }
+
+      .inline-due-editor input,
+      .inline-edit-action,
+      .priority-select-inline {
+        min-height: 40px;
+      }
+    }
+
+    @media (max-width: 430px) {
+      .topbar .workspace-mark {
+        display: none;
+      }
+
+      .page-heading h1 {
+        font-size: 19px;
+      }
+
+      .heading-view-icon {
+        width: 26px;
+        height: 26px;
+      }
+
+      .sort-select {
+        max-width: 116px;
+        padding: 0 5px;
+        font-size: 8px;
+      }
+
+      .task-panel-header {
+        gap: 8px;
+      }
+
+      .task-panel-title p {
+        max-width: 160px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .task-project {
+        max-width: 110px;
+      }
+
+      .task-meta {
+        gap: 0 6px;
+      }
+
+      .priority-tag {
+        min-width: 48px;
+        padding: 0 5px;
+        font-size: 7px;
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr;
+        gap: 0;
+      }
+
+      .productivity-intro {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .metric-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .quote-stage {
+        grid-template-columns: 32px minmax(0, 1fr) 32px;
+        gap: 4px;
+      }
+
+      .quote-nav-button {
+        width: 32px;
+        height: 36px;
+      }
+
+      .quote-card {
+        min-height: 260px;
+        padding: 26px 14px;
+      }
+
+      .quote-card blockquote {
+        font-size: 18px;
+      }
+
+      .quote-actions {
+        gap: 6px;
+      }
+
+      .quote-action-button {
+        min-height: 40px;
+        padding: 0 9px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+  </style>
+</head>
+<body>
+  <!-- # Shared icon symbols -->
+  <svg width="0" height="0" aria-hidden="true" style="position:absolute;overflow:hidden">
+    <symbol id="i-check" viewBox="0 0 24 24">
+      <path d="m5 12.5 4.3 4.1L19 7.5"></path>
+    </symbol>
+    <symbol id="i-today" viewBox="0 0 24 24">
+      <rect x="3.5" y="5" width="17" height="16" rx="2.4"></rect>
+      <path d="M7.5 3.5v3M16.5 3.5v3M3.5 9.5h17"></path>
+      <path d="m9 15 2 2 4-4"></path>
+    </symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24">
+      <rect x="3.5" y="5" width="17" height="16" rx="2.4"></rect>
+      <path d="M7.5 3.5v3M16.5 3.5v3M3.5 9.5h17"></path>
+      <path d="M8 13h.01M12 13h.01M16 13h.01M8 17h.01M12 17h.01"></path>
+    </symbol>
+    <symbol id="i-inbox" viewBox="0 0 24 24">
+      <path d="M4.2 5.5h15.6l1.1 11.4a2 2 0 0 1-2 2.2H5.1a2 2 0 0 1-2-2.2L4.2 5.5Z"></path>
+      <path d="M3.6 14h4.1l1.5 2h5.6l1.5-2h4.1M9 9.5h6"></path>
+    </symbol>
+    <symbol id="i-list" viewBox="0 0 24 24">
+      <path d="M9 6h11M9 12h11M9 18h11"></path>
+      <path d="M4 6h.01M4 12h.01M4 18h.01"></path>
+    </symbol>
+    <symbol id="i-check-circle" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9"></circle>
+      <path d="m8 12.2 2.6 2.6L16.5 9"></path>
+    </symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24">
+      <path d="M12 5v14M5 12h14"></path>
+    </symbol>
+    <symbol id="i-search" viewBox="0 0 24 24">
+      <circle cx="10.8" cy="10.8" r="6.8"></circle>
+      <path d="m16 16 4.3 4.3"></path>
+    </symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24">
+      <path d="M4 6h16M4 12h16M4 18h16"></path>
+    </symbol>
+    <symbol id="i-chevron-down" viewBox="0 0 24 24">
+      <path d="m6 9 6 6 6-6"></path>
+    </symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24">
+      <path d="m9 18 6-6-6-6"></path>
+    </symbol>
+    <symbol id="i-chevron-left" viewBox="0 0 24 24">
+      <path d="m15 18-6-6 6-6"></path>
+    </symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="8.7"></circle>
+      <path d="M12 7v5l3.2 2"></path>
+    </symbol>
+    <symbol id="i-target" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="8.7"></circle>
+      <circle cx="12" cy="12" r="5.2"></circle>
+      <circle cx="12" cy="12" r="1.5"></circle>
+    </symbol>
+    <symbol id="i-play" viewBox="0 0 24 24">
+      <path d="m8 5.8 11 6.2-11 6.2V5.8Z"></path>
+    </symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24">
+      <path d="M8 5.5h2.5v13H8zM13.5 5.5H16v13h-2.5z"></path>
+    </symbol>
+    <symbol id="i-rotate" viewBox="0 0 24 24">
+      <path d="M20 7v5h-5"></path>
+      <path d="M19 12a7.5 7.5 0 0 0-13.1-4.9L4 9M4 17v-5h5"></path>
+      <path d="M5 12a7.5 7.5 0 0 0 13.1 4.9L20 15"></path>
+    </symbol>
+    <symbol id="i-filter" viewBox="0 0 24 24">
+      <path d="M4 6h16M7 12h10M10 18h4"></path>
+    </symbol>
+    <symbol id="i-sort" viewBox="0 0 24 24">
+      <path d="M8 5v14M5 8l3-3 3 3M16 19V5m-3 11 3 3 3-3"></path>
+    </symbol>
+    <symbol id="i-folder-plus" viewBox="0 0 24 24">
+      <path d="M3.5 7.5a2 2 0 0 1 2-2h5l2 2h6a2 2 0 0 1 2 2v8.8a2 2 0 0 1-2 2H5.5a2 2 0 0 1-2-2V7.5Z"></path>
+      <path d="M12 11v6M9 14h6"></path>
+    </symbol>
+    <symbol id="i-sparkle" viewBox="0 0 24 24">
+      <path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z"></path>
+      <path d="m19 15 .8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z"></path>
+    </symbol>
+    <symbol id="i-more" viewBox="0 0 24 24">
+      <circle cx="5" cy="12" r="1"></circle>
+      <circle cx="12" cy="12" r="1"></circle>
+      <circle cx="19" cy="12" r="1"></circle>
+    </symbol>
+    <symbol id="i-more-vertical" viewBox="0 0 24 24">
+      <circle cx="12" cy="5" r="1.5"></circle>
+      <circle cx="12" cy="12" r="1.5"></circle>
+      <circle cx="12" cy="19" r="1.5"></circle>
+    </symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24">
+      <path d="M20.8 8.7c0 4.1-8.8 10.2-8.8 10.2S3.2 12.8 3.2 8.7A4.2 4.2 0 0 1 12 6.5a4.2 4.2 0 0 1 8.8 2.2Z"></path>
+    </symbol>
+    <symbol id="i-heart-filled" viewBox="0 0 24 24">
+      <path d="M20.8 8.7c0 4.1-8.8 10.2-8.8 10.2S3.2 12.8 3.2 8.7A4.2 4.2 0 0 1 12 6.5a4.2 4.2 0 0 1 8.8 2.2Z" fill="currentColor"></path>
+    </symbol>
+    <symbol id="i-thumbs-up" viewBox="0 0 24 24">
+      <path d="M7 10v10H4a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1h3Zm0 0 4.2-7a2.1 2.1 0 0 1 2.2 2.1L12.8 10H19a2 2 0 0 1 2 2.3l-1.2 6A2 2 0 0 1 17.8 20H7"></path>
+    </symbol>
+    <symbol id="i-close" viewBox="0 0 24 24">
+      <path d="m6 6 12 12M18 6 6 18"></path>
+    </symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24">
+      <path d="M4 7h16M10 11v6M14 11v6M5.5 7l1 13h11l1-13M9 7V4h6v3"></path>
+    </symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24">
+      <rect x="8" y="8" width="12" height="12" rx="2"></rect>
+      <path d="M16 8V5a1.5 1.5 0 0 0-1.5-1.5h-9A1.5 1.5 0 0 0 4 5v9a1.5 1.5 0 0 0 1.5 1.5H8"></path>
+    </symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24">
+      <path d="m15 4 5 5-3 1-3.5 4.5.5 3.5-1 1-3-4-4 4-1-1 4-4-4-3 1-1 3.5.5L14 7l1-3Z"></path>
+    </symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24">
+      <path d="m14 5 5 5M4 20l4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10L4 20Z"></path>
+    </symbol>
+    <symbol id="i-send" viewBox="0 0 24 24">
+      <path d="m21 3-7.5 18-3.8-7.7L2 9.5 21 3Z"></path>
+      <path d="M9.7 13.3 21 3"></path>
+    </symbol>
+    <symbol id="i-tija" viewBox="0 0 24 24">
+      <path d="M4 6.5h16M9 6.5v13M14 12h6M14 17h4"></path>
+    </symbol>
+    <symbol id="i-briefcase" viewBox="0 0 24 24">
+      <rect x="3.5" y="7" width="17" height="13" rx="2"></rect>
+      <path d="M8.5 7V5.5A1.5 1.5 0 0 1 10 4h4a1.5 1.5 0 0 1 1.5 1.5V7M3.5 12h17M10 12v2h4v-2"></path>
+    </symbol>
+    <symbol id="i-home" viewBox="0 0 24 24">
+      <path d="m3.5 10 8.5-7 8.5 7M5.5 9v11h13V9M9 20v-6h6v6"></path>
+    </symbol>
+    <symbol id="i-book" viewBox="0 0 24 24">
+      <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22V5.5ZM4 17a2.5 2.5 0 0 1 2.5-2.5H20M8 7h8"></path>
+    </symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24">
+      <path d="M4 20V11M10 20V5M16 20v-8M22 20H2"></path>
+    </symbol>
+    <symbol id="i-quote" viewBox="0 0 24 24">
+      <path d="M10 11H5a2 2 0 0 0-2 2v5h7v-7ZM21 11h-5a2 2 0 0 0-2 2v5h7v-7ZM10 11a6 6 0 0 0-6-6M21 11a6 6 0 0 0-6-6"></path>
+    </symbol>
+    <symbol id="i-panel" viewBox="0 0 24 24">
+      <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+      <path d="M9 4v16"></path>
+    </symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24">
+      <path d="M3.5 7.5a2 2 0 0 1 2-2h5l2 2h6a2 2 0 0 1 2 2v8.8a2 2 0 0 1-2 2H5.5a2 2 0 0 1-2-2V7.5Z"></path>
+    </symbol>
+  </svg>
+
+  <div class="sidebar-scrim" id="sidebar-scrim" hidden></div>
+
+  <div class="app-shell">
+    <!-- # Sidebar navigation -->
+    <aside class="sidebar" aria-label="Workspace navigation">
+      <header class="sidebar-header">
+        <div class="brand-row">
+          <span class="brand-mark" aria-hidden="true">
+            <svg class="icon" aria-hidden="true"><use href="#i-tija"></use></svg>
+          </span>
+          <span class="brand-name">Tija</span>
+        </div>
+
+      </header>
+
+      <button class="identity-card" id="edit-profile-button" type="button" aria-label="Edit your profile">
+        <div class="avatar" id="profile-avatar" aria-hidden="true">
+          <span id="profile-initials">T</span>
+          <span class="avatar-status"></span>
+        </div>
+        <div class="identity-copy">
+          <strong id="profile-name">Set up your profile</strong>
+          <span id="profile-action-label">Profile setup</span>
+        </div>
+        <svg class="icon" aria-hidden="true"><use href="#i-edit"></use></svg>
+      </button>
+
+      <div class="sidebar-label">Tasks</div>
+      <nav class="view-nav" aria-label="Task views">
+        <button class="view-link" type="button" data-view="today" aria-current="page">
+          <svg class="icon" aria-hidden="true"><use href="#i-today"></use></svg>
+          <span class="view-link-label">Today</span>
+          <span class="nav-count" id="count-today">0</span>
+          <span class="nav-draft" id="draft-today" hidden>Draft</span>
+        </button>
+        <button class="view-link" type="button" data-view="upcoming">
+          <svg class="icon" aria-hidden="true"><use href="#i-calendar"></use></svg>
+          <span class="view-link-label">Upcoming</span>
+          <span class="nav-count" id="count-upcoming">0</span>
+          <span class="nav-draft" id="draft-upcoming" hidden>Draft</span>
+        </button>
+        <button class="view-link" type="button" data-view="all">
+          <svg class="icon" aria-hidden="true"><use href="#i-inbox"></use></svg>
+          <span class="view-link-label">All tasks</span>
+          <span class="nav-count" id="count-all">0</span>
+          <span class="nav-draft" id="draft-all" hidden>Draft</span>
+        </button>
+        <button class="view-link" type="button" data-view="completed">
+          <svg class="icon" aria-hidden="true"><use href="#i-check-circle"></use></svg>
+          <span class="view-link-label">Completed</span>
+          <span class="nav-count" id="count-completed">0</span>
+          <span class="nav-draft" id="draft-completed" hidden>Draft</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-label">Productivity</div>
+      <nav class="view-nav" aria-label="Productivity">
+        <button class="view-link" type="button" data-view="focus">
+          <svg class="icon" aria-hidden="true"><use href="#i-target"></use></svg>
+          <span class="view-link-label">Focus</span>
+        </button>
+        <button class="view-link" type="button" data-view="statistics">
+          <svg class="icon" aria-hidden="true"><use href="#i-chart"></use></svg>
+          <span class="view-link-label">Statistics</span>
+        </button>
+        <button class="view-link" type="button" data-view="quotes">
+          <svg class="icon" aria-hidden="true"><use href="#i-quote"></use></svg>
+          <span class="view-link-label">Quotes & advice</span>
+        </button>
+      </nav>
+
+      <section class="projects-section" aria-label="Projects">
+        <div class="section-heading">
+          <span class="sidebar-label">Projects</span>
+          <button
+            class="tiny-icon-button"
+            id="add-project-button"
+            type="button"
+            aria-label="Create a project"
+            title="Create a project"
+          >
+            <svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg>
+          </button>
+        </div>
+        <div class="project-list" id="project-list"></div>
+      </section>
+
+      <footer class="sidebar-footer">
+        <div class="save-status" id="save-status" role="status" aria-live="polite" hidden></div>
+      </footer>
+    </aside>
+    <div
+      class="sidebar-resize-handle"
+      id="sidebar-resize-handle"
+      role="separator"
+      aria-label="Resize sidebar; drag to the left edge to close"
+      aria-orientation="vertical"
+      aria-valuemin="0"
+      aria-valuemax="420"
+      aria-valuenow="288"
+      title="Drag to resize or close the sidebar"
+      tabindex="0"
+    ></div>
+
+    <!-- # Productivity sections -->
+    <main class="main-pane" aria-label="Task workspace">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button
+            class="icon-button mobile-menu-button"
+            id="sidebar-toggle-button"
+            type="button"
+            aria-label="Toggle sidebar"
+            title="Toggle sidebar"
+          >
+            <svg class="icon" aria-hidden="true"><use href="#i-panel"></use></svg>
+          </button>
+        </div>
+
+        <div class="topbar-actions">
+          <div class="workspace-menu-wrap">
+            <button
+              class="icon-button"
+              id="workspace-menu-button"
+              type="button"
+              aria-label="Open menu"
+              title="Menu"
+              aria-expanded="false"
+              aria-controls="workspace-menu"
+            >
+              <svg class="icon" aria-hidden="true"><use href="#i-more-vertical"></use></svg>
+            </button>
+            <div class="workspace-menu" id="workspace-menu" hidden>
+              <button type="button" data-action="search">
+                <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
+                <span>Search</span>
+                <kbd>Ctrl K</kbd>
+              </button>
+              <button type="button" data-action="new-project">
+                <svg class="icon" aria-hidden="true"><use href="#i-folder-plus"></use></svg>
+                <span>Create a project</span>
+              </button>
+              <button type="button" data-action="shortcuts">
+                <svg class="icon" aria-hidden="true"><use href="#i-sort"></use></svg>
+                <span>Keyboard shortcuts</span>
+              </button>
+              <button type="button" data-action="clear-completed">
+                <svg class="icon" aria-hidden="true"><use href="#i-trash"></use></svg>
+                <span>Clear completed tasks</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <section class="workspace-scroll" id="workspace-scroll">
+        <div class="main-content">
+          <header class="page-heading">
+            <div class="page-heading-copy">
+              <div class="page-date" id="page-date"></div>
+              <h1 id="page-title">Today</h1>
+            </div>
+            <div class="page-heading-side">
+              <span class="heading-view-icon" id="heading-view-icon" aria-hidden="true">
+                <svg class="icon"><use href="#i-today"></use></svg>
+              </span>
+            </div>
+          </header>
+
+          <section class="task-panel" id="task-panel" aria-labelledby="task-section-title">
+            <header class="task-panel-header">
+              <div class="task-panel-title">
+                <h2 id="task-section-title">Tasks</h2>
+                <p id="task-section-subtitle"></p>
+              </div>
+              <label class="sort-control">
+                <svg class="icon" aria-hidden="true"><use href="#i-sort"></use></svg>
+                <select class="sort-select" id="sort-select" aria-label="Sort tasks">
+                  <option value="due">Due date</option>
+                  <option value="priority">Priority</option>
+                  <option value="recent">Recently added</option>
+                </select>
+              </label>
+            </header>
+
+            <div class="task-list" id="task-list" role="list" aria-label="Tasks"></div>
+          </section>
+          <section class="productivity-page" id="productivity-panel" hidden></section>
+        </div>
+      </section>
+
+      <footer class="composer-footer" id="composer-footer">
+        <div class="composer-inner">
+          <div class="composer-card">
+            <textarea
+              class="composer-input"
+              id="quick-input"
+              rows="1"
+              maxlength="600"
+              placeholder="Add a task… try “Send report on Dec 12 at 11:00”"
+              aria-label="Add a task. Press Enter to save or Shift and Enter for a new line."
+            ></textarea>
+            <button
+              class="composer-send"
+              id="quick-send-button"
+              type="button"
+              aria-label="Add task"
+              title="Add task"
+            >
+              <svg class="icon" aria-hidden="true"><use href="#i-send"></use></svg>
+            </button>
+          </div>
+          <div class="composer-options">
+            <label class="composer-option">
+              <span>Urgency (optional)</span>
+              <select id="quick-priority" aria-label="Task urgency, optional">
+                <option value="none">Not set</option>
+                <option value="low">Low</option>
+                <option value="medium">Medium</option>
+                <option value="high">High</option>
+              </select>
+            </label>
+            <label class="composer-option">
+              <span>Date (optional)</span>
+              <input id="quick-date" type="date" aria-label="Task date, optional">
+            </label>
+            <label class="composer-option">
+              <span>Time (optional)</span>
+              <input id="quick-time" type="time" aria-label="Task time, optional">
+            </label>
+          </div>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <!-- # Dialogs and overlays -->
+  <div class="modal-backdrop" id="modal-backdrop" hidden>
+    <section
+      class="modal-dialog"
+      id="modal-content"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modal-title"
+    ></section>
+  </div>
+
+  <div class="search-overlay" id="search-overlay" hidden>
+    <section class="search-dialog" role="dialog" aria-modal="true" aria-label="Search your workspace">
+      <div class="search-input-row">
+        <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
+        <input id="search-input" type="search" autocomplete="off" placeholder="Search tasks, projects, and notes">
+        <kbd>ESC</kbd>
+      </div>
+      <div class="search-results" id="search-results"></div>
+      <div class="search-footer">
+        <svg class="icon" aria-hidden="true"><use href="#i-sparkle"></use></svg>
+        <span>Search across your workspace</span>
+      </div>
+    </section>
+  </div>
+
+  <div class="focus-backdrop" id="focus-backdrop" hidden>
+    <section
+      class="focus-dialog"
+      id="focus-content"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="focus-dialog-title"
+    ></section>
+  </div>
+
+  <div class="context-menu" id="context-menu" hidden></div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <span class="toast-symbol">
+      <svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>
+    </span>
+    <span id="toast-message"></span>
+  </div>
+
+  <script>
+    // # App behavior and hash-based navigation
+    const STORAGE_KEY = "tija-workspace-v4";
+    const LEGACY_STORAGE_KEY = "daymark-dagaga-workspace-v3";
+    const QUOTE_LIBRARY = [
+      { id: "quote-01", quote: "Well done is better than well said.", person: "Benjamin Franklin", source: "Poor Richard's Almanack, 1737" },
+      { id: "quote-02", quote: "Lost time is never found again.", person: "Benjamin Franklin", source: "Poor Richard's Almanack, 1748" },
+      { id: "quote-03", quote: "Never leave that till tomorrow which you can do today.", person: "Benjamin Franklin", source: "Poor Richard's Almanack, 1746" },
+      { id: "quote-04", quote: "Diligence is the mother of good luck.", person: "Benjamin Franklin", source: "Poor Richard's Almanack, 1735" },
+      { id: "quote-05", quote: "Energy and persistence conquer all things.", person: "Benjamin Franklin", source: "Poor Richard's Almanack, 1758" },
+      { id: "quote-06", quote: "The doors of wisdom are never shut.", person: "Benjamin Franklin", source: "Poor Richard's Almanack, 1750" },
+      { id: "quote-07", quote: "Our life is frittered away by detail. Simplify, simplify.", person: "Henry David Thoreau", source: "Walden, 1854" },
+      { id: "quote-08", quote: "The price of anything is the amount of life you exchange for it.", person: "Henry David Thoreau", source: "Walden, 1854" },
+      { id: "quote-09", quote: "As if you could kill time without injuring eternity.", person: "Henry David Thoreau", source: "Walden, 1854" },
+      { id: "quote-10", quote: "The mass of men lead lives of quiet desperation.", person: "Henry David Thoreau", source: "Walden, 1854" },
+      { id: "quote-11", quote: "Rather than love, than money, than fame, give me truth.", person: "Henry David Thoreau", source: "Walden, 1854" },
+      { id: "quote-12", quote: "Heaven is under our feet as well as over our heads.", person: "Henry David Thoreau", source: "Walden, 1854" },
+      { id: "quote-13", quote: "Do what you can, with what you have, where you are.", person: "Theodore Roosevelt", source: "The Strenuous Life, 1899" },
+      { id: "quote-14", quote: "It is hard to fail, but it is worse never to have tried to succeed.", person: "Theodore Roosevelt", source: "The Strenuous Life, 1899" },
+      { id: "quote-15", quote: "Far and away the best prize that life offers is the chance to work hard at work worth doing.", person: "Theodore Roosevelt", source: "The Strenuous Life, 1899" },
+      { id: "quote-16", quote: "Keep your eyes on the stars, and your feet on the ground.", person: "Theodore Roosevelt", source: "Address at the American Museum of Natural History, 1913" },
+      { id: "quote-17", quote: "The beginning is the most important part of the work.", person: "Plato", source: "The Republic, Book II" },
+      { id: "quote-18", quote: "The unexamined life is not worth living.", person: "Socrates", source: "Plato's Apology, 38a" },
+      { id: "quote-19", quote: "To thine own self be true.", person: "William Shakespeare", source: "Hamlet, Act 1, Scene 3" },
+      { id: "quote-20", quote: "Our doubts are traitors, and make us lose the good we oft might win, by fearing to attempt.", person: "William Shakespeare", source: "Measure for Measure, Act 1, Scene 4" },
+      { id: "quote-21", quote: "Action is eloquence.", person: "William Shakespeare", source: "Coriolanus, Act 3, Scene 2" },
+      { id: "quote-22", quote: "Better three hours too soon than a minute too late.", person: "William Shakespeare", source: "The Merry Wives of Windsor, Act 2, Scene 2" },
+      { id: "quote-23", quote: "How far that little candle throws his beams! So shines a good deed in a naughty world.", person: "William Shakespeare", source: "The Merchant of Venice, Act 5, Scene 1" },
+      { id: "quote-24", quote: "Nothing can bring you peace but yourself.", person: "Ralph Waldo Emerson", source: "Self-Reliance, 1841" },
+      { id: "quote-25", quote: "Nothing great was ever achieved without enthusiasm.", person: "Ralph Waldo Emerson", source: "Circles, 1841" },
+      { id: "quote-26", quote: "The only way to have a friend is to be one.", person: "Ralph Waldo Emerson", source: "Friendship, 1841" },
+      { id: "quote-27", quote: "If there is no struggle, there is no progress.", person: "Frederick Douglass", source: "West India Emancipation speech, 1857" },
+      { id: "quote-28", quote: "Power concedes nothing without a demand.", person: "Frederick Douglass", source: "West India Emancipation speech, 1857" },
+      { id: "quote-29", quote: "There is no charm equal to tenderness of heart.", person: "Jane Austen", source: "Emma, 1815" },
+      { id: "quote-30", quote: "I do not wish them to have power over men, but over themselves.", person: "Mary Wollstonecraft", source: "A Vindication of the Rights of Woman, 1792" },
+      { id: "quote-31", quote: "The journey of a thousand li commenced with a single step.", person: "Lao Tzu", source: "Tao Te Ching, Chapter 64, James Legge translation" },
+      { id: "quote-32", quote: "The harder the conflict, the more glorious the triumph.", person: "Thomas Paine", source: "The American Crisis, 1776" },
+      { id: "quote-33", quote: "Learning is not attained by chance, it must be sought for with ardor and attended to with diligence.", person: "Abigail Adams", source: "Letter to John Quincy Adams, 1780" },
+      { id: "quote-34", quote: "Calmness of mind is one of the beautiful jewels of wisdom.", person: "James Allen", source: "As a Man Thinketh, 1903" },
+      { id: "quote-35", quote: "It is better to be alone than in bad company.", person: "George Washington", source: "Letter to Bushrod Washington, 1790" }
+    ];
+    const $ = (selector, root = document) => root.querySelector(selector);
+    const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+
+    function localDateISO(date) {
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const day = String(date.getDate()).padStart(2, "0");
+      return `${year}-${month}-${day}`;
+    }
+
+    function todayISO() {
+      return localDateISO(new Date());
+    }
+
+    function parseLocalDate(value) {
+      const parts = String(value || todayISO()).slice(0, 10).split("-").map(Number);
+      return new Date(parts[0], (parts[1] || 1) - 1, parts[2] || 1);
+    }
+
+    function addDays(dateISO, days) {
+      const date = parseLocalDate(dateISO);
+      date.setDate(date.getDate() + days);
+      return localDateISO(date);
+    }
+
+    function dateDifference(dateISO, referenceISO = todayISO()) {
+      const first = parseLocalDate(dateISO);
+      const second = parseLocalDate(referenceISO);
+      const firstUTC = Date.UTC(first.getFullYear(), first.getMonth(), first.getDate());
+      const secondUTC = Date.UTC(second.getFullYear(), second.getMonth(), second.getDate());
+      return Math.round((firstUTC - secondUTC) / 86400000);
+    }
+
+    function formatDate(dateISO, options = { month: "short", day: "numeric" }) {
+      return new Intl.DateTimeFormat("en-US", options).format(parseLocalDate(dateISO));
+    }
+
+    function formatTime(time) {
+      if (!time) return "";
+      const [hourValue, minuteValue] = time.split(":").map(Number);
+      const suffix = hourValue >= 12 ? "PM" : "AM";
+      const hour = hourValue % 12 || 12;
+      return `${hour}:${String(minuteValue || 0).padStart(2, "0")} ${suffix}`;
+    }
+
+    function parseQuickDate(text, referenceDate = new Date()) {
+      const monthNames = "jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?";
+      const datePattern = new RegExp(
+        `\\b(?:on\\s+)?(\\d{4}-\\d{1,2}-\\d{1,2}|(?:${monthNames})\\.?\\s+\\d{1,2}(?:st|nd|rd|th)?(?:,?\\s+\\d{4})?|\\d{1,2}(?:st|nd|rd|th)?\\s+(?:${monthNames})\\.?(?:,?\\s+\\d{4})?|\\d{1,2}\\/\\d{1,2}(?:\\/\\d{2,4})?)\\b`,
+        "i"
+      );
+      const weekdayPattern = /\b(?:on\s+)?(today|tomorrow|next\s+(?:mon(?:day)?|tue(?:sday)?|wed(?:nesday)?|thu(?:rsday)?|fri(?:day)?|sat(?:urday)?|sun(?:day)?))\b/i;
+      const weekdayNames = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
+      const match = datePattern.exec(text);
+
+      if (match) {
+        const value = match[1].trim();
+        let year = referenceDate.getFullYear();
+        let month;
+        let day;
+        let explicitYear = false;
+        let parts;
+
+        if (/^\d{4}-/.test(value)) {
+          parts = value.split("-").map(Number);
+          year = parts[0];
+          month = parts[1];
+          day = parts[2];
+          explicitYear = true;
+        } else if (value.includes("/")) {
+          parts = value.split("/").map(Number);
+          month = parts[0];
+          day = parts[1];
+          if (parts[2]) {
+            year = parts[2] < 100 ? 2000 + parts[2] : parts[2];
+            explicitYear = true;
+          }
+        } else {
+          const monthIndex = new RegExp(`^(${monthNames})`, "i");
+          const monthFirst = monthIndex.exec(value);
+          const normalized = value.replace(/(\d)(?:st|nd|rd|th)\b/gi, "$1").replace(",", "");
+          const monthNamesList = [
+            "january", "february", "march", "april", "may", "june",
+            "july", "august", "september", "october", "november", "december"
+          ];
+
+          if (monthFirst) {
+            const monthText = monthFirst[1].toLowerCase().replace(/\.$/, "");
+            month = monthNamesList.findIndex(name => name.startsWith(monthText.slice(0, 3))) + 1;
+            parts = normalized.replace(new RegExp(`^(?:${monthNames})\\.?\\s+`, "i"), "").trim().split(/\s+/);
+            day = Number(parts[0]);
+            if (parts[1]) {
+              year = Number(parts[1]);
+              explicitYear = true;
+            }
+          } else {
+            const tokens = normalized.split(/\s+/);
+            const monthText = tokens[1].toLowerCase().replace(/\.$/, "");
+            month = monthNamesList.findIndex(name => name.startsWith(monthText.slice(0, 3))) + 1;
+            day = Number(tokens[0]);
+            if (tokens[2]) {
+              year = Number(tokens[2]);
+              explicitYear = true;
+            }
+          }
+        }
+
+        let date = new Date(year, month - 1, day);
+        if (
+          month >= 1 &&
+          month <= 12 &&
+          day >= 1 &&
+          day <= 31 &&
+          date.getFullYear() === year &&
+          date.getMonth() === month - 1 &&
+          date.getDate() === day
+        ) {
+          if (!explicitYear && date < new Date(
+            referenceDate.getFullYear(),
+            referenceDate.getMonth(),
+            referenceDate.getDate()
+          )) {
+            date = new Date(year + 1, month - 1, day);
+          }
+          return { date: localDateISO(date), matchedText: match[0] };
+        }
+      }
+
+      const relativeMatch = weekdayPattern.exec(text);
+      if (!relativeMatch) return null;
+      const relative = relativeMatch[1].toLowerCase();
+      const date = new Date(referenceDate.getFullYear(), referenceDate.getMonth(), referenceDate.getDate());
+
+      if (relative === "tomorrow") date.setDate(date.getDate() + 1);
+      else if (relative === "next " + relative.split(" ").pop()) {
+        const dayName = relative.split(" ").pop();
+        const targetDay = weekdayNames.findIndex(dayNameValue => dayNameValue.startsWith(dayName.slice(0, 3)));
+        date.setDate(date.getDate() + ((targetDay - date.getDay() + 7) % 7 || 7));
+      }
+
+      return { date: localDateISO(date), matchedText: relativeMatch[0] };
+    }
+
+    function parseQuickTime(text) {
+      const match = /\b(?:at\s*)?(\d{1,2})(?::([0-5]\d))?\s*(a\.?m\.?|p\.?m\.?)\b|\b(?:at\s+)?([01]?\d|2[0-3]):([0-5]\d)\b|\bat\s+([01]?\d|2[0-3])\b/i.exec(text);
+      if (!match) return null;
+
+      let hour;
+      let minute;
+      if (match[1]) {
+        hour = Number(match[1]);
+        minute = Number(match[2] || 0);
+        const suffix = match[3].toLowerCase().replace(/\./g, "");
+        if (hour < 1 || hour > 12) return null;
+        if (suffix === "pm" && hour !== 12) hour += 12;
+        if (suffix === "am" && hour === 12) hour = 0;
+      } else if (match[4]) {
+        hour = Number(match[4]);
+        minute = Number(match[5]);
+      } else {
+        hour = Number(match[6]);
+        minute = 0;
+      }
+
+      return {
+        time: `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`,
+        matchedText: match[0]
+      };
+    }
+
+    function parseQuickTaskTitle(text) {
+      let title = text;
+      const date = parseQuickDate(title);
+      const time = parseQuickTime(title);
+      if (date) title = title.replace(date.matchedText, " ");
+      if (time) title = title.replace(time.matchedText, " ");
+      title = title
+        .replace(/\s+/g, " ")
+        .replace(/^[\s,;:–—-]+|[\s,;:–—-]+$/g, "")
+        .trim();
+      return { title, dueDate: date ? date.date : null, dueTime: time ? time.time : "" };
+    }
+
+    function escapeHTML(value) {
+      return String(value ?? "").replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      })[character]);
+    }
+
+    function icon(name, extraClass = "") {
+      return `<svg class="icon ${extraClass}" aria-hidden="true"><use href="#i-${name}"></use></svg>`;
+    }
+
+    function makeId(prefix = "id") {
+      if (window.crypto && typeof window.crypto.randomUUID === "function") {
+        return `${prefix}-${window.crypto.randomUUID()}`;
+      }
+      return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+    }
+
+    function createInitialState() {
+      return {
+        projects: [],
+        tasks: [],
+        pinnedTaskId: null,
+        drafts: {},
+        quoteFavorites: [],
+        quoteLikes: [],
+        profile: { name: "", avatarDataUrl: "" },
+        focusSessions: [],
+        focusIntervalMinutes: 25,
+        breakIntervalMinutes: 5,
+        sidebarWidth: 288,
+        sidebarCollapsed: false
+      };
+    }
+
+    function loadState() {
+      const fallback = createInitialState();
+
+      try {
+        localStorage.removeItem(LEGACY_STORAGE_KEY);
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+        if (!saved || typeof saved !== "object") return fallback;
+
+        const projects = Array.isArray(saved.projects)
+          ? saved.projects
+              .filter(project => project && project.name)
+              .map(project => ({
+                id: String(project.id || makeId("project")),
+                name: String(project.name).slice(0, 36)
+              }))
+          : fallback.projects;
+
+        const tasks = Array.isArray(saved.tasks)
+          ? saved.tasks
+              .filter(task => task && task.title)
+              .map(task => ({
+                id: String(task.id || makeId("task")),
+                title: String(task.title).slice(0, 120),
+                projectId: task.projectId ? String(task.projectId) : null,
+                dueDate: /^\d{4}-\d{2}-\d{2}$/.test(String(task.dueDate || ""))
+                  ? String(task.dueDate)
+                  : todayISO(),
+                dueTime: /^\d{2}:\d{2}$/.test(String(task.dueTime || ""))
+                  ? String(task.dueTime)
+                  : "",
+                priority: ["high", "medium", "low", "none"].includes(task.priority)
+                  ? task.priority
+                  : "medium",
+                done: Boolean(task.done),
+                notes: String(task.notes || "").slice(0, 600),
+                createdAt: String(task.createdAt || new Date().toISOString()),
+                ...(task.completedAt ? { completedAt: String(task.completedAt) } : {}),
+                ...(task.completedDate ? { completedDate: String(task.completedDate) } : {})
+              }))
+          : fallback.tasks;
+
+        const drafts = {};
+        if (saved.drafts && typeof saved.drafts === "object") {
+          Object.entries(saved.drafts).forEach(([key, value]) => {
+            if (typeof value === "string") drafts[key] = value.slice(0, 600);
+          });
+        }
+
+        const quoteIds = new Set(QUOTE_LIBRARY.map(quote => quote.id));
+        const savedQuoteIds = value => Array.isArray(value)
+          ? Array.from(new Set(value.filter(id => typeof id === "string" && quoteIds.has(id))))
+          : [];
+        const hasPinnedTask = tasks.some(task => task.id === saved.pinnedTaskId);
+
+        const profile = saved.profile && typeof saved.profile === "object"
+          ? saved.profile
+          : {};
+        const avatarDataUrl = /^data:image\/(?:png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(
+          String(profile.avatarDataUrl || "")
+        ) && String(profile.avatarDataUrl).length <= 1400000
+          ? String(profile.avatarDataUrl)
+          : "";
+        const focusSessions = Array.isArray(saved.focusSessions)
+          ? saved.focusSessions
+              .filter(session =>
+                session &&
+                Number.isFinite(Number(session.seconds)) &&
+                Number(session.seconds) > 0 &&
+                Number.isFinite(Date.parse(session.startedAt))
+              )
+              .slice(-1000)
+              .map(session => ({
+                id: String(session.id || makeId("focus")),
+                seconds: Math.min(43200, Math.floor(Number(session.seconds))),
+                startedAt: String(session.startedAt),
+                endedAt: String(session.endedAt || session.startedAt),
+                ...(session.taskTitle ? { taskTitle: String(session.taskTitle).slice(0, 120) } : {})
+              }))
+          : [];
+
+        return {
+          projects,
+          tasks,
+          pinnedTaskId: hasPinnedTask ? String(saved.pinnedTaskId) : null,
+          drafts,
+          quoteFavorites: savedQuoteIds(saved.quoteFavorites),
+          quoteLikes: savedQuoteIds(saved.quoteLikes),
+          profile: {
+            name: String(profile.name || fallback.profile.name).trim().slice(0, 60) || fallback.profile.name,
+            avatarDataUrl
+          },
+          focusSessions,
+          focusIntervalMinutes: Number.isInteger(Number(saved.focusIntervalMinutes)) &&
+            Number(saved.focusIntervalMinutes) >= 1 && Number(saved.focusIntervalMinutes) <= 720
+            ? Number(saved.focusIntervalMinutes)
+            : fallback.focusIntervalMinutes,
+          breakIntervalMinutes: Number.isInteger(Number(saved.breakIntervalMinutes)) &&
+            Number(saved.breakIntervalMinutes) >= 1 && Number(saved.breakIntervalMinutes) <= 60
+            ? Number(saved.breakIntervalMinutes)
+            : fallback.breakIntervalMinutes,
+          sidebarWidth: Number.isFinite(Number(saved.sidebarWidth))
+            ? Math.min(420, Math.max(220, Number(saved.sidebarWidth)))
+            : fallback.sidebarWidth,
+          sidebarCollapsed: Boolean(saved.sidebarCollapsed)
+        };
+      } catch (error) {
+        return fallback;
+      }
+    }
+
+    let appState = loadState();
+    let profileSetupRequired = !appState.profile.name;
+    const validViews = ["today", "upcoming", "all", "completed", "project", "focus", "statistics", "quotes"];
+    function parseHashRoute() {
+      const [section, query = ""] = window.location.hash.slice(1).split("?", 2);
+      const parameters = new URLSearchParams(query);
+      const view = section === "project"
+        ? "project"
+        : validViews.includes(section)
+          ? section
+          : "today";
+      return {
+        view,
+        projectId: view === "project" ? parameters.get("id") : null
+      };
+    }
+
+    const initialRoute = parseHashRoute();
+    let activeView = initialRoute.view;
+    let activeProjectId = initialRoute.projectId;
+    let activeQuoteId = null;
+    let showQuoteFavorites = false;
+    let sortMode = "due";
+    let selectedTaskId = null;
+    let editingTaskId = null;
+    let contextTaskId = null;
+    let toastTimeout = null;
+    let draftSaveTimeout = null;
+    let saveStatusTimeout = null;
+    let saveStatusToken = 0;
+    let longPressTimeout = null;
+    let suppressTaskClickUntil = 0;
+
+    function findProject(projectId) {
+      return appState.projects.find(project => project.id === projectId);
+    }
+
+    function getOpenTasks() {
+      return appState.tasks.filter(task => !task.done);
+    }
+
+    function getCompletedTasks() {
+      return appState.tasks.filter(task => task.done);
+    }
+
+    function deriveTaskCounts() {
+      const today = todayISO();
+      const openTasks = getOpenTasks();
+
+      return {
+        today: openTasks.filter(task => task.dueDate <= today).length,
+        upcoming: openTasks.filter(task => task.dueDate > today).length,
+        all: openTasks.length,
+        completed: getCompletedTasks().length
+      };
+    }
+
+    function priorityName(priority) {
+      const labels = { high: "High", medium: "Medium", low: "Low", none: "Not set" };
+      return labels[priority] || "Not set";
+    }
+
+    function draftKeyFor(view = activeView, projectId = activeProjectId) {
+      return view === "project" ? `project:${projectId || "none"}` : view;
+    }
+
+    function hasDraft(view, projectId = null) {
+      return Boolean(String(appState.drafts[draftKeyFor(view, projectId)] || "").trim());
+    }
+
+    function compareDue(a, b) {
+      const dateOrder = String(a.dueDate || "").localeCompare(String(b.dueDate || ""));
+      if (dateOrder !== 0) return dateOrder;
+      return String(a.dueTime || "23:59").localeCompare(String(b.dueTime || "23:59"));
+    }
+
+    function sortTasks(tasks) {
+      const result = [...tasks];
+
+      if (activeView === "completed") {
+        return result.sort((a, b) =>
+          String(b.completedAt || "").localeCompare(String(a.completedAt || ""))
+        );
+      }
+
+      if (sortMode === "priority") {
+        const order = { high: 0, medium: 1, low: 2, none: 3 };
+        return result.sort((a, b) =>
+          (order[a.priority] ?? 3) - (order[b.priority] ?? 3) || compareDue(a, b)
+        );
+      }
+
+      if (sortMode === "recent") {
+        return result.sort((a, b) =>
+          String(b.createdAt || "").localeCompare(String(a.createdAt || ""))
+        );
+      }
+
+      return result.sort(compareDue);
+    }
+
+    function getTasksForView(view = activeView, projectId = activeProjectId) {
+      const today = todayISO();
+      let tasks = [...appState.tasks];
+
+      if (view === "today") {
+        tasks = tasks.filter(task => !task.done && task.dueDate <= today);
+      } else if (view === "upcoming") {
+        tasks = tasks.filter(task => !task.done && task.dueDate > today);
+      } else if (view === "all") {
+        tasks = tasks.filter(task => !task.done);
+      } else if (view === "completed") {
+        tasks = tasks.filter(task => task.done);
+      } else if (view === "project") {
+        tasks = tasks.filter(task => !task.done && task.projectId === projectId);
+      } else {
+        return [];
+      }
+
+      return sortTasks(tasks);
+    }
+
+    function formatDuration(minutes) {
+      const safeMinutes = Math.max(1, Math.ceil(minutes));
+      if (safeMinutes < 60) return `${safeMinutes}m`;
+      return `${Math.floor(safeMinutes / 60)}h`;
+    }
+
+    function getDuePresentation(task) {
+      const dayDifference = dateDifference(task.dueDate);
+      const timeLabel = formatTime(task.dueTime);
+
+      if (dayDifference < 0) {
+        return {
+          label: `Overdue ${Math.abs(dayDifference)}d`,
+          timeLabel,
+          overdue: true
+        };
+      }
+
+      if (dayDifference === 0 && task.dueTime) {
+        const date = parseLocalDate(task.dueDate);
+        const [hour, minute] = task.dueTime.split(":").map(Number);
+        const dueAt = new Date(
+          date.getFullYear(),
+          date.getMonth(),
+          date.getDate(),
+          hour,
+          minute
+        );
+        const differenceMinutes = Math.floor((dueAt.getTime() - Date.now()) / 60000);
+
+        if (differenceMinutes < 0) {
+          return {
+            label: `Overdue ${formatDuration(Math.abs(differenceMinutes))}`,
+            timeLabel,
+            overdue: true
+          };
+        }
+
+        if (differenceMinutes <= 60) {
+          return {
+            label: differenceMinutes === 0 ? "Due now" : `In ${formatDuration(differenceMinutes)}`,
+            timeLabel,
+            overdue: false
+          };
+        }
+
+        if (differenceMinutes <= 240) {
+          return {
+            label: `In ${formatDuration(differenceMinutes)}`,
+            timeLabel,
+            overdue: false
+          };
+        }
+      }
+
+      if (dayDifference === 0) return { label: "Today", timeLabel, overdue: false };
+      if (dayDifference === 1) return { label: "Tomorrow", timeLabel, overdue: false };
+
+      return {
+        label: formatDate(task.dueDate, { weekday: "short", month: "short", day: "numeric" }),
+        timeLabel,
+        overdue: false
+      };
+    }
+
+    function dueTitle(task) {
+      const dateLabel = formatDate(task.dueDate, {
+        weekday: "long",
+        month: "long",
+        day: "numeric",
+        year: "numeric"
+      });
+      const timeLabel = formatTime(task.dueTime);
+      return timeLabel ? `Due ${dateLabel} at ${timeLabel}` : `Due ${dateLabel}`;
+    }
+
+    function taskProjectName(task) {
+      const project = findProject(task.projectId);
+      return project ? project.name : "Inbox";
+    }
+
+    function pageTitle() {
+      if (activeView === "today") return "Today";
+      if (activeView === "upcoming") return "Upcoming";
+      if (activeView === "all") return "All tasks";
+      if (activeView === "completed") return "Completed";
+      if (activeView === "focus") return "Focus";
+      if (activeView === "statistics") return "Statistics";
+      if (activeView === "quotes") return "Quotes & advice";
+      const project = findProject(activeProjectId);
+      return project ? project.name : "Project";
+    }
+
+    function renderHeading() {
+      const today = todayISO();
+      $("#page-title").textContent = pageTitle();
+      $("#page-date").textContent = formatDate(today, {
+        weekday: "long",
+        month: "long",
+        day: "numeric"
+      });
+
+      const iconNames = {
+        today: "today",
+        upcoming: "calendar",
+        all: "inbox",
+        completed: "check-circle",
+        focus: "target",
+        statistics: "chart",
+        quotes: "quote",
+        project: "list"
+      };
+
+      $("#heading-view-icon").innerHTML = icon(iconNames[activeView] || "list");
+    }
+
+    function renderNavigation() {
+      const counts = deriveTaskCounts();
+
+      $("#count-today").textContent = counts.today;
+      $("#count-upcoming").textContent = counts.upcoming;
+      $("#count-all").textContent = counts.all;
+      $("#count-completed").textContent = counts.completed;
+
+      $$(".view-link[data-view]").forEach(button => {
+        const isActive = button.dataset.view === activeView;
+        button.toggleAttribute("aria-current", isActive);
+        if (isActive) button.setAttribute("aria-current", "page");
+        else button.removeAttribute("aria-current");
+
+        const draft = $(`#draft-${button.dataset.view}`);
+        if (draft) draft.hidden = !hasDraft(button.dataset.view);
+      });
+
+      $$(".project-nav[data-project-view]").forEach(button => {
+        const isActive = activeView === "project" && button.dataset.projectView === activeProjectId;
+        if (isActive) button.setAttribute("aria-current", "page");
+        else button.removeAttribute("aria-current");
+
+        const draft = button.querySelector(".nav-draft");
+        if (draft) draft.hidden = !hasDraft("project", button.dataset.projectView);
+      });
+    }
+
+    function renderProjects() {
+      const container = $("#project-list");
+
+      if (!appState.projects.length) {
+        container.innerHTML = `<div class="project-empty">Create a project to group related tasks.</div>`;
+        return;
+      }
+
+      const openTasks = getOpenTasks();
+      const projectSymbols = { work: "briefcase", personal: "home", learning: "book" };
+
+      container.innerHTML = appState.projects.map(project => {
+        const count = openTasks.filter(task => task.projectId === project.id).length;
+        const symbol = projectSymbols[project.id] || "folder";
+
+        return `
+          <button
+            class="project-nav"
+            type="button"
+            data-project-view="${escapeHTML(project.id)}"
+            aria-label="${escapeHTML(project.name)} project, ${count} open tasks"
+          >
+            <span class="project-marker" aria-hidden="true">${icon(symbol)}</span>
+            <span class="project-nav-name">${escapeHTML(project.name)}</span>
+            <span class="project-count">${count}</span>
+            <span class="nav-draft" hidden>Draft</span>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function renderPriorityButton(task) {
+      return `
+        <button
+          class="priority-tag priority-${escapeHTML(task.priority)}"
+          type="button"
+          data-inline-edit="priority"
+          data-task-id="${escapeHTML(task.id)}"
+          aria-label="Edit priority. Current priority: ${priorityName(task.priority)}"
+          title="Edit priority"
+        >${priorityName(task.priority)}</button>
+      `;
+    }
+
+    function renderDueButton(task) {
+      const presentation = getDuePresentation(task);
+      const label = `${presentation.label}${presentation.timeLabel ? `, ${presentation.timeLabel}` : ""}`;
+
+      return `
+        <button
+          class="task-due-button ${presentation.overdue ? "is-overdue" : ""}"
+          type="button"
+          data-inline-edit="due"
+          data-task-id="${escapeHTML(task.id)}"
+          aria-label="Edit due date and time. Currently ${escapeHTML(label)}"
+          title="${escapeHTML(dueTitle(task))}"
+        >
+          ${icon("clock")}
+          <span>${escapeHTML(presentation.label)}</span>
+          ${presentation.timeLabel ? `<span class="due-time">${escapeHTML(presentation.timeLabel)}</span>` : ""}
+        </button>
+      `;
+    }
+
+    function renderTaskRow(task) {
+      const projectName = taskProjectName(task);
+      const checked = task.done ? icon("check") : "";
+
+      return `
+        <article
+          class="task-row ${task.done ? "is-complete" : ""} ${selectedTaskId === task.id ? "is-selected" : ""}"
+          id="row-${escapeHTML(task.id)}"
+          data-task-row="${escapeHTML(task.id)}"
+          role="listitem"
+          tabindex="-1"
+          aria-label="Task: ${escapeHTML(task.title)}"
+        >
+          <button
+            class="task-check ${task.done ? "checked" : ""}"
+            type="button"
+            data-complete-id="${escapeHTML(task.id)}"
+            aria-label="${task.done ? "Reopen" : "Complete"} ${escapeHTML(task.title)}"
+            title="${task.done ? "Reopen task" : "Complete task"}"
+          >${checked}</button>
+
+          <div class="task-info">
+            <button
+              class="task-title-button"
+              type="button"
+              data-inline-edit="title"
+              data-task-id="${escapeHTML(task.id)}"
+              aria-label="Edit title: ${escapeHTML(task.title)}"
+              title="Click to edit title"
+            >${escapeHTML(task.title)}</button>
+
+            <div class="task-meta">
+              <span class="task-project" title="Project: ${escapeHTML(projectName)}">
+                <span class="project-dot" aria-hidden="true"></span>
+                <span class="task-project-name">${escapeHTML(projectName)}</span>
+              </span>
+              ${renderDueButton(task)}
+              ${renderPriorityButton(task)}
+            </div>
+          </div>
+
+          <button
+            class="task-menu-button"
+            type="button"
+            data-task-menu="${escapeHTML(task.id)}"
+            aria-label="More options for ${escapeHTML(task.title)}"
+            title="Task options"
+          >${icon("more")}</button>
+        </article>
+      `;
+    }
+
+    function renderTaskGroup(label, tasks) {
+      if (!tasks.length) return "";
+
+      return `
+        <section class="task-group" role="group" aria-label="${escapeHTML(label)}">
+          <div class="date-separator">
+            <span>${escapeHTML(label)}</span>
+            <span class="date-separator-count">${tasks.length}</span>
+          </div>
+          <div class="task-rows">${tasks.map(renderTaskRow).join("")}</div>
+        </section>
+      `;
+    }
+
+    function groupTasksByDate(tasks, dateGetter = task => task.dueDate) {
+      const groups = new Map();
+
+      tasks.forEach(task => {
+        const date = dateGetter(task) || task.dueDate;
+        const label = relativeDate(date);
+        if (!groups.has(label)) groups.set(label, []);
+        groups.get(label).push(task);
+      });
+
+      return groups;
+    }
+
+    function relativeDate(dateISO) {
+      const difference = dateDifference(dateISO);
+      if (difference === 0) return "Today";
+      if (difference === 1) return "Tomorrow";
+      if (difference === -1) return "Yesterday";
+      if (difference < -1) return `${Math.abs(difference)} days ago`;
+      return formatDate(dateISO, { weekday: "short", month: "short", day: "numeric" });
+    }
+
+    function renderEmptyState() {
+      const messages = {
+        today: {
+          title: "No tasks due today",
+          body: "Add a task below when something needs your attention."
+        },
+        upcoming: {
+          title: "No upcoming tasks",
+          body: "Add a task below or set a future due date when editing a task."
+        },
+        all: {
+          title: "No open tasks",
+          body: "Add a task below to get started."
+        },
+        completed: {
+          title: "No completed tasks",
+          body: "Completed tasks will appear here."
+        },
+        project: {
+          title: "No open tasks in this project",
+          body: "Add a task below to assign the next step to this project."
+        }
+      };
+
+      const message = messages[activeView] || messages.today;
+
+      return `
+        <div class="empty-state">
+          <span class="empty-icon">${icon(activeView === "completed" ? "check-circle" : "list")}</span>
+          <h3>${message.title}</h3>
+          <p>${message.body}</p>
+        </div>
+      `;
+    }
+
+    function renderTasks() {
+      const tasks = getTasksForView();
+      const count = tasks.length;
+      const noun = count === 1 ? "task" : "tasks";
+      const countLabel = activeView === "completed"
+        ? `${count} completed ${noun}`
+        : `${count} open ${noun}`;
+
+      $("#task-section-subtitle").textContent = countLabel;
+      $("#task-list").setAttribute("aria-label", `${pageTitle()}, ${countLabel}`);
+
+      if (!tasks.some(task => task.id === selectedTaskId)) {
+        selectedTaskId = null;
+      }
+
+      if (!tasks.length) {
+        $("#task-list").innerHTML = renderEmptyState();
+        return;
+      }
+
+      let markup = "";
+
+      if (activeView === "today") {
+        const overdue = tasks.filter(task => task.dueDate < todayISO());
+        const dueToday = tasks.filter(task => task.dueDate === todayISO());
+
+        markup += renderTaskGroup("Overdue", overdue);
+        markup += renderTaskGroup("Today", dueToday);
+      } else if (activeView === "completed") {
+        const groups = groupTasksByDate(
+          tasks,
+          task => task.completedDate || task.dueDate
+        );
+
+        groups.forEach((groupTasks, label) => {
+          markup += renderTaskGroup(label, groupTasks);
+        });
+      } else {
+        const groups = groupTasksByDate(tasks);
+
+        groups.forEach((groupTasks, label) => {
+          markup += renderTaskGroup(label, groupTasks);
+        });
+      }
+
+      $("#task-list").innerHTML = markup;
+    }
+
+    function renderPinnedBanner() {
+      const existing = $("#pinned-banner");
+      if (!existing) return;
+
+      const task = appState.tasks.find(item => item.id === appState.pinnedTaskId);
+
+      if (!task) {
+        existing.hidden = true;
+        existing.innerHTML = "";
+        return;
+      }
+
+      existing.hidden = false;
+      existing.innerHTML = `
+        <span class="pinned-indicator">${icon("pin")}</span>
+        <div class="pinned-copy">
+          <span class="pinned-label">PINNED TASK</span>
+          <button class="pinned-title" type="button" data-jump-task="${escapeHTML(task.id)}">
+            ${escapeHTML(task.title)}
+          </button>
+          <span class="pinned-due">${escapeHTML(dueTitle(task))}</span>
+        </div>
+        <button
+          class="pinned-close"
+          type="button"
+          data-action="unpin-task"
+          aria-label="Unpin task"
+          title="Unpin task"
+        >${icon("close")}</button>
+      `;
+    }
+
+    function renderApp() {
+      renderHeading();
+      renderNavigation();
+      renderProjects();
+      renderPinnedBanner();
+      const taskView = ["today", "upcoming", "all", "completed", "project"].includes(activeView);
+      $("#task-panel").hidden = !taskView;
+      $("#productivity-panel").hidden = taskView;
+      $("#composer-footer").hidden = !taskView;
+      renderTasks();
+      if (!taskView) renderProductivityPage();
+      $("#sort-select").value = sortMode;
+      renderProfile();
+      applySidebarPreferences();
+    }
+
+    function formatFocusTime(seconds) {
+      if (seconds > 0 && seconds < 60) return `${seconds}s`;
+      const hours = Math.floor(seconds / 3600);
+      const minutes = Math.floor((seconds % 3600) / 60);
+      return hours ? `${hours}h ${minutes}m` : `${minutes}m`;
+    }
+
+    function renderFocusPage() {
+      const sessions = appState.focusSessions;
+      const savedSeconds = sessions.reduce((total, session) => total + session.seconds, 0);
+      const liveSeconds = focusPhase === "focus"
+        ? Math.floor((focusElapsedMilliseconds + (
+          focusRunning && focusRunStartedAt ? Date.now() - focusRunStartedAt : 0
+        )) / 1000)
+        : 0;
+      const totalSessions = sessions.length;
+
+      return `
+        <div class="focus-page">
+          <section class="focus-pomodoro-card" aria-labelledby="focus-pomodoro-title">
+            <header class="focus-pomodoro-heading">
+              <span>Focus timer</span>
+              <h2 id="focus-pomodoro-title">Pomodoro</h2>
+            </header>
+
+            <div class="focus-timer-wrap" aria-label="Focus timer">
+              <svg class="focus-timer-svg" viewBox="0 0 164 164" aria-hidden="true">
+                <circle class="focus-timer-track" cx="82" cy="82" r="70"></circle>
+                <circle class="focus-timer-progress" id="focus-inline-timer-progress" cx="82" cy="82" r="70"></circle>
+              </svg>
+              <div class="focus-timer-center">
+                <span class="focus-timer-display" id="focus-inline-timer-display">25:00</span>
+                <span class="focus-timer-status" id="focus-inline-timer-status">FOCUS READY</span>
+              </div>
+            </div>
+
+            <div class="focus-timer-controls">
+              <button class="focus-timer-toggle" id="focus-inline-timer-toggle" type="button" aria-pressed="false">
+                ${icon("play", "focus-toggle-icon")}
+                <span class="focus-toggle-label" id="focus-inline-toggle-label">Start focus</span>
+              </button>
+              <button
+                class="icon-button focus-reset-button"
+                id="focus-inline-reset-button"
+                type="button"
+                aria-label="Reset focus timer"
+                title="Reset focus timer"
+              >${icon("rotate")}</button>
+            </div>
+
+            <div class="focus-presets" aria-label="Focus session duration">
+              <button class="focus-preset" type="button" data-focus-preset="15">15 min</button>
+              <button class="focus-preset" type="button" data-focus-preset="25">25 min</button>
+              <button class="focus-preset" type="button" data-focus-preset="45">45 min</button>
+              <button class="focus-preset" type="button" data-focus-preset="60">60 min</button>
+            </div>
+            <div class="focus-interval-config">
+              <label class="focus-custom-duration">
+                Focus
+                <input class="focus-interval-input" id="focus-inline-interval-minutes" type="number" min="1" max="720" value="${focusIntervalMinutes}" aria-label="Focus interval in minutes">
+                min
+              </label>
+              <label class="focus-custom-duration">
+                Break
+                <input class="break-interval-input" id="break-inline-interval-minutes" type="number" min="1" max="60" value="${breakIntervalMinutes}" aria-label="Break interval in minutes">
+                min
+              </label>
+            </div>
+          </section>
+
+          <section class="metric-grid" aria-label="Focus totals">
+            <article class="metric-card">
+              <span class="metric-label">Time locked in</span>
+              <strong class="metric-value" id="focus-total-time">${formatFocusTime(savedSeconds + liveSeconds)}</strong>
+              <span class="metric-detail">Recorded focus time, across all sessions</span>
+            </article>
+            <article class="metric-card">
+              <span class="metric-label">Sessions</span>
+              <strong class="metric-value">${totalSessions}</strong>
+              <span class="metric-detail">${totalSessions === 1 ? "session completed or paused" : "sessions completed or paused"}</span>
+            </article>
+            <article class="metric-card">
+              <span class="metric-label">Current cycle</span>
+              <strong class="metric-value">${appState.focusIntervalMinutes} / ${appState.breakIntervalMinutes} min</strong>
+              <span class="metric-detail">Focus interval and break interval</span>
+            </article>
+          </section>
+        </div>
+      `;
+    }
+
+    function renderStatisticsPage() {
+      const today = new Date();
+      const todayStart = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+      const weekStart = new Date(todayStart);
+      weekStart.setDate(weekStart.getDate() - 6);
+      const previousWeekStart = new Date(weekStart);
+      previousWeekStart.setDate(previousWeekStart.getDate() - 7);
+      const previousWeekEnd = new Date(weekStart);
+      const completed = getCompletedTasks();
+      const completedThisWeek = completed.filter(task =>
+        task.completedDate && task.completedDate >= localDateISO(weekStart) && task.completedDate <= todayISO()
+      ).length;
+      const completedPreviousWeek = completed.filter(task =>
+        task.completedDate && task.completedDate >= localDateISO(previousWeekStart) &&
+        task.completedDate < localDateISO(previousWeekEnd)
+      ).length;
+      const focusThisWeek = appState.focusSessions
+        .filter(session => session.startedAt >= weekStart.toISOString())
+        .reduce((total, session) => total + session.seconds, 0);
+      const focusPreviousWeek = appState.focusSessions
+        .filter(session => {
+          const startedAt = new Date(session.startedAt);
+          return startedAt >= previousWeekStart && startedAt < weekStart;
+        })
+        .reduce((total, session) => total + session.seconds, 0);
+      const improvement = completedThisWeek > completedPreviousWeek
+        ? `${completedThisWeek - completedPreviousWeek} more than last week`
+        : completedThisWeek < completedPreviousWeek
+          ? `${completedPreviousWeek - completedThisWeek} fewer than last week`
+          : completedThisWeek
+            ? "Same as last week"
+            : "No completed tasks recorded yet";
+      const focusTrend = focusThisWeek > focusPreviousWeek
+        ? `${formatFocusTime(focusThisWeek - focusPreviousWeek)} more than last week`
+        : focusThisWeek < focusPreviousWeek
+          ? `${formatFocusTime(focusPreviousWeek - focusThisWeek)} less than last week`
+          : focusThisWeek
+            ? "Same as last week"
+            : "No focus time recorded yet";
+      const days = [];
+      for (let offset = 6; offset >= 0; offset -= 1) {
+        const date = new Date(todayStart);
+        date.setDate(date.getDate() - offset);
+        const iso = localDateISO(date);
+        days.push({
+          date,
+          count: completed.filter(task => task.completedDate === iso).length
+        });
+      }
+      const maxCount = Math.max(1, ...days.map(day => day.count));
+
+      return `
+        <section class="metric-grid" aria-label="Progress summary">
+          <article class="metric-card">
+            <span class="metric-label">Tasks completed (7 days)</span>
+            <strong class="metric-value">${completedThisWeek}</strong>
+            <span class="metric-detail">${escapeHTML(improvement)}</span>
+          </article>
+          <article class="metric-card">
+            <span class="metric-label">Focus time (7 days)</span>
+            <strong class="metric-value">${formatFocusTime(focusThisWeek)}</strong>
+            <span class="metric-detail">${escapeHTML(focusTrend)}</span>
+          </article>
+          <article class="metric-card">
+            <span class="metric-label">Tasks completed (all time)</span>
+            <strong class="metric-value">${completed.length}</strong>
+            <span class="metric-detail">Only tasks marked complete are counted.</span>
+          </article>
+        </section>
+        <section class="productivity-card">
+          <h2>Completed tasks (last 7 days)</h2>
+          <div class="week-chart" role="img" aria-label="Completed tasks by day over the last 7 days">
+            ${days.map(day => `
+              <div class="week-chart-day" aria-label="${escapeHTML(formatDate(localDateISO(day.date), { weekday: "long", month: "short", day: "numeric" }))}: ${day.count} completed">
+                <div class="week-chart-track"><span class="week-chart-bar" style="height:${Math.max(3, Math.round(day.count / maxCount * 100))}%"></span></div>
+                <span>${escapeHTML(formatDate(localDateISO(day.date), { weekday: "short" }))}</span>
+              </div>
+            `).join("")}
+          </div>
+        </section>
+      `;
+    }
+
+    function renderQuotesPage() {
+      const quotes = showQuoteFavorites
+        ? QUOTE_LIBRARY.filter(quote => appState.quoteFavorites.includes(quote.id))
+        : QUOTE_LIBRARY;
+      if (!quotes.some(quote => quote.id === activeQuoteId)) {
+        activeQuoteId = quotes[0]?.id || null;
+      }
+
+      if (!quotes.length) {
+        return `
+          <section class="quote-view" aria-label="Saved quotes">
+            <div class="quote-empty">
+              <h2>No favorites yet</h2>
+              <p>Save a quote to find it here later.</p>
+              <button class="quote-action-button" type="button" data-quote-action="toggle-favorites">
+                Browse all quotes
+              </button>
+            </div>
+          </section>
+        `;
+      }
+
+      const quoteIndex = quotes.findIndex(quote => quote.id === activeQuoteId);
+      const quote = quotes[quoteIndex];
+      const isLiked = appState.quoteLikes.includes(quote.id);
+      const isFavorite = appState.quoteFavorites.includes(quote.id);
+
+      return `
+        <section class="quote-view" aria-label="Quotes">
+          <div class="quote-stage">
+            <button class="quote-nav-button" type="button" data-quote-action="previous" aria-label="Previous quote">
+              ${icon("chevron-left")}
+            </button>
+            <article class="quote-card" aria-live="polite">
+              <span class="quote-card-kicker">A thought to carry with you</span>
+              <span class="quote-card-count">Quote ${quoteIndex + 1} of ${quotes.length}</span>
+              <blockquote>“${escapeHTML(quote.quote)}”</blockquote>
+              <cite>${escapeHTML(quote.person)}</cite>
+              <span class="quote-source">${escapeHTML(quote.source)}</span>
+            </article>
+            <button class="quote-nav-button" type="button" data-quote-action="next" aria-label="Next quote">
+              ${icon("chevron-right")}
+            </button>
+          </div>
+          <div class="quote-actions">
+            <button class="quote-action-button" type="button" data-quote-action="random">
+              ${icon("sparkle")}<span>Random quote</span>
+            </button>
+            <button
+              class="quote-action-button ${isLiked ? "is-active" : ""}"
+              type="button"
+              data-quote-action="like"
+              aria-pressed="${isLiked}"
+            >
+              ${icon("thumbs-up")}<span>${isLiked ? "Liked" : "Like"}</span>
+            </button>
+            <button
+              class="quote-action-button ${isFavorite ? "is-active" : ""}"
+              type="button"
+              data-quote-action="favorite"
+              aria-pressed="${isFavorite}"
+            >
+              ${icon(isFavorite ? "heart-filled" : "heart")}<span>${isFavorite ? "Favorited" : "Favorite"}</span>
+            </button>
+            <button
+              class="quote-action-button ${showQuoteFavorites ? "is-active" : ""}"
+              type="button"
+              data-quote-action="toggle-favorites"
+              aria-pressed="${showQuoteFavorites}"
+            >
+              ${icon("heart")}<span>${showQuoteFavorites ? "All quotes" : `Favorites (${appState.quoteFavorites.length})`}</span>
+            </button>
+          </div>
+        </section>
+      `;
+    }
+
+    function handleQuoteAction(action) {
+      if (action === "toggle-favorites") {
+        showQuoteFavorites = !showQuoteFavorites;
+        renderProductivityPage();
+        return;
+      }
+
+      const quotes = showQuoteFavorites
+        ? QUOTE_LIBRARY.filter(quote => appState.quoteFavorites.includes(quote.id))
+        : QUOTE_LIBRARY;
+      if (!quotes.length) return;
+
+      const currentIndex = Math.max(0, quotes.findIndex(quote => quote.id === activeQuoteId));
+      if (action === "previous") {
+        activeQuoteId = quotes[(currentIndex - 1 + quotes.length) % quotes.length].id;
+      } else if (action === "next") {
+        activeQuoteId = quotes[(currentIndex + 1) % quotes.length].id;
+      } else if (action === "random") {
+        let randomIndex = Math.floor(Math.random() * quotes.length);
+        if (quotes.length > 1 && quotes[randomIndex].id === activeQuoteId) {
+          randomIndex = (randomIndex + 1) % quotes.length;
+        }
+        activeQuoteId = quotes[randomIndex].id;
+      } else if (action === "like" || action === "favorite") {
+        const property = action === "like" ? "quoteLikes" : "quoteFavorites";
+        const previousValues = appState[property];
+        appState[property] = previousValues.includes(activeQuoteId)
+          ? previousValues.filter(id => id !== activeQuoteId)
+          : [...previousValues, activeQuoteId];
+        if (!persistState()) {
+          appState[property] = previousValues;
+          showToast(`The quote ${action} could not be saved.`);
+          return;
+        }
+      } else {
+        return;
+      }
+
+      renderProductivityPage();
+    }
+
+    function renderProductivityPage() {
+      const content = activeView === "focus"
+        ? renderFocusPage()
+        : activeView === "statistics"
+          ? renderStatisticsPage()
+          : renderQuotesPage();
+      $("#productivity-panel").innerHTML = content;
+      if (activeView === "focus") updateFocusTimerUI();
+    }
+
+    function getProfileInitials(name) {
+      return name.trim().split(/\s+/).slice(0, 2).map(part => part[0] || "").join("").toUpperCase() || "T";
+    }
+
+    function renderProfile() {
+      const profileName = appState.profile.name;
+      const avatar = $("#profile-avatar");
+      $("#profile-name").textContent = profileName || "Set up your profile";
+      $("#profile-action-label").textContent = profileName ? "Edit profile" : "Profile setup";
+      $("#edit-profile-button").setAttribute(
+        "aria-label",
+        profileName ? "Edit your profile" : "Set up your profile"
+      );
+      document.title = profileName
+        ? `Tija | ${pageTitle()} | ${profileName}`
+        : `Tija | ${pageTitle()}`;
+      $("#profile-initials").textContent = getProfileInitials(profileName);
+
+      const currentImage = avatar.querySelector("img");
+      $("#profile-initials").hidden = Boolean(appState.profile.avatarDataUrl);
+      if (appState.profile.avatarDataUrl) {
+        if (currentImage) currentImage.src = appState.profile.avatarDataUrl;
+        else {
+          const image = document.createElement("img");
+          image.src = appState.profile.avatarDataUrl;
+          image.alt = "";
+          avatar.prepend(image);
+        }
+      } else if (currentImage) {
+        currentImage.remove();
+      }
+    }
+
+    function applySidebarPreferences() {
+      document.documentElement.style.setProperty("--sidebar-width", `${appState.sidebarWidth}px`);
+      $(".app-shell").classList.toggle("sidebar-collapsed", appState.sidebarCollapsed);
+      $("#sidebar-resize-handle").setAttribute(
+        "aria-valuenow",
+        String(appState.sidebarCollapsed ? 0 : appState.sidebarWidth)
+      );
+      const isMobile = window.matchMedia("(max-width: 700px)").matches;
+      const toggleButton = $("#sidebar-toggle-button");
+      toggleButton.hidden = !isMobile && !appState.sidebarCollapsed;
+      toggleButton.setAttribute("aria-label", isMobile ? "Toggle sidebar" : "Open sidebar");
+      toggleButton.title = isMobile ? "Toggle sidebar" : "Open sidebar";
+    }
+
+    function showToast(message) {
+      const toast = $("#toast");
+      $("#toast-message").textContent = message;
+      toast.classList.add("visible");
+      window.clearTimeout(toastTimeout);
+      toastTimeout = window.setTimeout(() => {
+        toast.classList.remove("visible");
+      }, 2400);
+    }
+
+    function updateSaveStatus(message, state) {
+      const element = $("#save-status");
+      const mark = state === "saving"
+        ? `<span class="save-status-mark" aria-hidden="true"></span>`
+        : `<span class="save-status-mark" aria-hidden="true">${icon("check")}</span>`;
+
+      element.className = `save-status ${state}`;
+      element.innerHTML = `${mark}<span>${escapeHTML(message)}</span>`;
+      element.hidden = false;
+    }
+
+    function persistState() {
+      const token = ++saveStatusToken;
+
+      if (saveStatusTimeout) {
+        window.clearTimeout(saveStatusTimeout);
+        saveStatusTimeout = null;
+      }
+
+      updateSaveStatus("Saving...", "saving");
+
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+
+        const message = navigator.onLine === false
+          ? "Offline, saved locally"
+          : "Saved";
+        const state = navigator.onLine === false ? "offline" : "saved";
+
+        window.setTimeout(() => {
+          if (token !== saveStatusToken) return;
+
+          updateSaveStatus(message, state);
+          saveStatusTimeout = window.setTimeout(() => {
+            if (token === saveStatusToken) $("#save-status").hidden = true;
+          }, 1800);
+        }, 100);
+      } catch (error) {
+        updateSaveStatus("Could not save", "error");
+        saveStatusTimeout = window.setTimeout(() => {
+          if (token === saveStatusToken) $("#save-status").hidden = true;
+        }, 2400);
+        return false;
+      }
+
+      return true;
+    }
+
+    function saveDraft() {
+      const key = draftKeyFor();
+      const value = $("#quick-input").value;
+
+      if (value.trim()) appState.drafts[key] = value;
+      else delete appState.drafts[key];
+
+      renderNavigation();
+
+      window.clearTimeout(draftSaveTimeout);
+      if (value.trim()) {
+        draftSaveTimeout = window.setTimeout(persistState, 280);
+      }
+    }
+
+    function restoreDraft() {
+      const input = $("#quick-input");
+      input.value = String(appState.drafts[draftKeyFor()] || "");
+      resizeComposer();
+    }
+
+    function resizeComposer() {
+      const input = $("#quick-input");
+      input.style.height = "auto";
+      input.style.height = `${Math.min(input.scrollHeight, 120)}px`;
+    }
+
+    function setView(view, projectId = null) {
+      const nextHash = view === "project"
+        ? `#project?id=${encodeURIComponent(projectId || "")}`
+        : `#${view}`;
+      if (window.location.hash !== nextHash) window.location.hash = nextHash;
+
+      saveDraft();
+
+      activeView = view;
+      activeProjectId = view === "project" ? projectId : null;
+      selectedTaskId = null;
+
+      closeWorkspaceMenu();
+      closeContextMenu();
+      closeSidebar();
+
+      renderApp();
+      restoreDraft();
+      return true;
+    }
+
+    function focusTask(task) {
+      if (!task) return;
+
+      const targetView = task.done
+        ? "completed"
+        : task.dueDate > todayISO()
+          ? "upcoming"
+          : "today";
+      if (!setView(targetView)) return;
+
+      selectedTaskId = task.id;
+
+      window.setTimeout(() => {
+        renderTasks();
+        const row = document.getElementById(`row-${task.id}`);
+
+        if (row) {
+          row.classList.add("is-highlighted");
+          row.focus({ preventScroll: true });
+          row.scrollIntoView({ behavior: "smooth", block: "center" });
+          window.setTimeout(() => row.classList.remove("is-highlighted"), 1400);
+        }
+      }, 40);
+    }
+
+    function createTaskTitleButton(task) {
+      const button = document.createElement("button");
+      button.className = "task-title-button";
+      button.type = "button";
+      button.dataset.inlineEdit = "title";
+      button.dataset.taskId = task.id;
+      button.setAttribute("aria-label", `Edit title: ${task.title}`);
+      button.title = "Click to edit title";
+      button.textContent = task.title;
+      return button;
+    }
+
+    function beginInlineTitleEdit(taskId, button) {
+      const task = appState.tasks.find(item => item.id === taskId);
+      if (!task || !button.isConnected) return;
+
+      selectedTaskId = taskId;
+
+      const input = document.createElement("input");
+      input.className = "inline-title-input";
+      input.type = "text";
+      input.maxLength = 120;
+      input.value = task.title;
+      input.setAttribute("aria-label", `Edit title for ${task.title}`);
+      button.replaceWith(input);
+      input.focus();
+      input.select();
+
+      let finished = false;
+
+      function finish(save) {
+        if (finished) return;
+        finished = true;
+
+        const previousTitle = task.title;
+        const nextTitle = input.value.trim();
+
+        if (save && nextTitle) task.title = nextTitle;
+
+        input.replaceWith(createTaskTitleButton(task));
+
+        if (task.title !== previousTitle) {
+          persistState();
+          renderPinnedBanner();
+        }
+      }
+
+      input.addEventListener("keydown", event => {
+        if (event.key === "Enter") {
+          event.preventDefault();
+          finish(true);
+        } else if (event.key === "Escape") {
+          event.preventDefault();
+          finish(false);
+        }
+      });
+
+      input.addEventListener("blur", () => {
+        window.setTimeout(() => finish(true), 0);
+      });
+    }
+
+    function createDueButton(task) {
+      const wrapper = document.createElement("span");
+      wrapper.innerHTML = renderDueButton(task);
+      return wrapper.firstElementChild;
+    }
+
+    function beginInlineDueEdit(taskId, button) {
+      const task = appState.tasks.find(item => item.id === taskId);
+      if (!task || !button.isConnected) return;
+
+      const originalDate = task.dueDate;
+      const originalTime = task.dueTime || "";
+
+      const editor = document.createElement("span");
+      editor.className = "inline-due-editor";
+      editor.setAttribute("role", "group");
+      editor.setAttribute("aria-label", `Edit due date and time for ${task.title}`);
+
+      const dateInput = document.createElement("input");
+      dateInput.type = "date";
+      dateInput.value = originalDate;
+      dateInput.setAttribute("aria-label", "Due date");
+
+      const timeInput = document.createElement("input");
+      timeInput.type = "time";
+      timeInput.value = originalTime;
+      timeInput.setAttribute("aria-label", "Due time");
+
+      const saveButton = document.createElement("button");
+      saveButton.className = "inline-edit-action";
+      saveButton.type = "button";
+      saveButton.setAttribute("aria-label", "Save due date and time");
+      saveButton.title = "Save due date and time";
+      saveButton.innerHTML = icon("check");
+
+      const cancelButton = document.createElement("button");
+      cancelButton.className = "inline-edit-action cancel";
+      cancelButton.type = "button";
+      cancelButton.setAttribute("aria-label", "Cancel due date edit");
+      cancelButton.title = "Cancel";
+      cancelButton.innerHTML = icon("close");
+
+      editor.append(dateInput, timeInput, saveButton, cancelButton);
+      button.replaceWith(editor);
+
+      function closeEditor(save) {
+        if (!editor.isConnected) return;
+
+        if (save) {
+          if (dateInput.value) task.dueDate = dateInput.value;
+          task.dueTime = timeInput.value;
+          persistState();
+          renderApp();
+        } else {
+          editor.replaceWith(createDueButton(task));
+        }
+      }
+
+      saveButton.addEventListener("click", event => {
+        event.stopPropagation();
+        closeEditor(true);
+      });
+
+      cancelButton.addEventListener("click", event => {
+        event.stopPropagation();
+        closeEditor(false);
+      });
+
+      [dateInput, timeInput].forEach(input => {
+        input.addEventListener("keydown", event => {
+          if (event.key === "Enter") {
+            event.preventDefault();
+            closeEditor(true);
+          } else if (event.key === "Escape") {
+            event.preventDefault();
+            closeEditor(false);
+          }
+        });
+      });
+
+      dateInput.focus();
+    }
+
+    function beginInlinePriorityEdit(taskId, button) {
+      const task = appState.tasks.find(item => item.id === taskId);
+      if (!task || !button.isConnected) return;
+
+      const originalPriority = task.priority;
+      const select = document.createElement("select");
+      select.className = "priority-select-inline";
+      select.setAttribute("aria-label", `Change priority for ${task.title}`);
+
+      [
+        ["high", "High"],
+        ["medium", "Medium"],
+        ["low", "Low"],
+        ["none", "Not set"]
+      ].forEach(([value, label]) => {
+        const option = document.createElement("option");
+        option.value = value;
+        option.textContent = label;
+        option.selected = value === originalPriority;
+        select.appendChild(option);
+      });
+
+      button.replaceWith(select);
+      select.focus();
+
+      let finished = false;
+
+      function cancel() {
+        if (finished) return;
+        finished = true;
+        if (select.isConnected) {
+          const wrapper = document.createElement("span");
+          wrapper.innerHTML = renderPriorityButton(task);
+          select.replaceWith(wrapper.firstElementChild);
+        }
+      }
+
+      select.addEventListener("change", () => {
+        if (finished) return;
+        finished = true;
+        task.priority = select.value;
+        persistState();
+        renderTasks();
+      });
+
+      select.addEventListener("keydown", event => {
+        if (event.key === "Escape") {
+          event.preventDefault();
+          cancel();
+        } else if (event.key === "Enter") {
+          event.preventDefault();
+          select.blur();
+        }
+      });
+
+      select.addEventListener("blur", () => {
+        window.setTimeout(cancel, 0);
+      });
+    }
+
+    function openTaskDetails(task) {
+      if (!task) return;
+
+      editingTaskId = task.id;
+
+      const projectOptions = [
+        `<option value="" ${task.projectId ? "" : "selected"}>Inbox</option>`,
+        ...appState.projects.map(project => `
+          <option value="${escapeHTML(project.id)}" ${task.projectId === project.id ? "selected" : ""}>
+            ${escapeHTML(project.name)}
+          </option>
+        `)
+      ].join("");
+
+      $("#modal-content").innerHTML = `
+        <div class="modal-heading">
+          <div>
+            <div class="modal-eyebrow">TASK DETAILS</div>
+            <h2 id="modal-title">Edit task</h2>
+            <p>Update the project, schedule, priority, or notes.</p>
+          </div>
+          <button class="modal-close" type="button" data-action="close-modal" aria-label="Close dialog">
+            ${icon("close")}
+          </button>
+        </div>
+
+        <form id="task-form">
+          <label class="form-field">
+            <span>Task name</span>
+            <input name="title" type="text" maxlength="120" required value="${escapeHTML(task.title)}">
+          </label>
+
+          <div class="form-grid">
+            <label class="form-field">
+              <span>Project</span>
+              <select name="projectId">${projectOptions}</select>
+            </label>
+            <label class="form-field">
+              <span>Priority</span>
+              <select name="priority">
+                <option value="high" ${task.priority === "high" ? "selected" : ""}>High</option>
+                <option value="medium" ${task.priority === "medium" ? "selected" : ""}>Medium</option>
+                <option value="low" ${task.priority === "low" ? "selected" : ""}>Low</option>
+                <option value="none" ${task.priority === "none" ? "selected" : ""}>Not set</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="form-grid">
+            <label class="form-field">
+              <span>Due date</span>
+              <input name="dueDate" type="date" required value="${escapeHTML(task.dueDate)}">
+            </label>
+            <label class="form-field">
+              <span>Due time <span style="color:var(--muted);font-weight:500">(optional)</span></span>
+              <input name="dueTime" type="time" value="${escapeHTML(task.dueTime || "")}">
+            </label>
+          </div>
+
+          <label class="form-field">
+            <span>Notes <span style="color:var(--muted);font-weight:500">(optional)</span></span>
+            <textarea name="notes" maxlength="600" placeholder="Add task context">${escapeHTML(task.notes || "")}</textarea>
+          </label>
+
+          <div class="modal-footer">
+            <button class="danger-button" type="button" data-action="delete-editing-task">
+              ${icon("trash")}
+              <span>Delete task</span>
+            </button>
+            <div class="modal-footer-actions">
+              <button class="secondary-button" type="button" data-action="close-modal">Cancel</button>
+              <button class="primary-button" type="submit">${icon("check")}<span>Save changes</span></button>
+            </div>
+          </div>
+        </form>
+      `;
+
+      $("#modal-backdrop").hidden = false;
+      window.setTimeout(() => {
+        const input = $('#task-form [name="title"]');
+        if (input) input.focus();
+      }, 20);
+    }
+
+    function openProjectModal() {
+      $("#modal-content").innerHTML = `
+        <div class="modal-heading">
+          <div>
+            <div class="modal-eyebrow">PROJECT</div>
+            <h2 id="modal-title">Create a project</h2>
+            <p>Group related tasks in one place.</p>
+          </div>
+          <button class="modal-close" type="button" data-action="close-modal" aria-label="Close dialog">
+            ${icon("close")}
+          </button>
+        </div>
+
+        <form id="project-form">
+          <label class="form-field">
+            <span>Project name</span>
+            <input name="name" type="text" maxlength="36" required placeholder="For example, Home refresh">
+          </label>
+
+          <div class="modal-footer">
+            <span></span>
+            <div class="modal-footer-actions">
+              <button class="secondary-button" type="button" data-action="close-modal">Cancel</button>
+              <button class="primary-button" type="submit">${icon("folder-plus")}<span>Create project</span></button>
+            </div>
+          </div>
+        </form>
+      `;
+
+      $("#modal-backdrop").hidden = false;
+      window.setTimeout(() => {
+        const input = $('#project-form [name="name"]');
+        if (input) input.focus();
+      }, 20);
+    }
+
+    function openProfileModal(isFirstRun = false) {
+      const profile = appState.profile;
+      const initials = getProfileInitials(profile.name);
+      const isSetup = isFirstRun || profileSetupRequired;
+      $("#modal-content").innerHTML = `
+        <div class="modal-heading">
+          <div>
+            <div class="modal-eyebrow">${isSetup ? "WELCOME TO TIJA" : "YOUR PROFILE"}</div>
+            <h2 id="modal-title">${isSetup ? "Set up your profile" : "Edit profile"}</h2>
+            <p>${isSetup
+              ? "Add your name and choose a profile picture to get started."
+              : "Change the name and picture shown in your workspace."}</p>
+          </div>
+          ${isSetup ? "" : `
+            <button class="modal-close" type="button" data-action="close-modal" aria-label="Close dialog">
+              ${icon("close")}
+            </button>
+          `}
+        </div>
+        <form id="profile-form">
+          <div class="profile-editor-row">
+            <div class="profile-preview" aria-hidden="true">
+              ${profile.avatarDataUrl ? `<img src="${escapeHTML(profile.avatarDataUrl)}" alt="">` : escapeHTML(initials)}
+            </div>
+            <label class="form-field">
+              <span>Profile picture <span style="color:var(--muted);font-weight:500">(optional, up to 1 MB)</span></span>
+              <input name="avatar" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
+            </label>
+          </div>
+          <label class="form-field">
+            <span>Your name</span>
+            <input name="name" type="text" maxlength="60" required value="${escapeHTML(profile.name)}" placeholder="Your name">
+          </label>
+          <div class="modal-footer">
+            ${isSetup ? "<span>Your profile is saved on this device.</span>" : "<span></span>"}
+            <div class="modal-footer-actions">
+              ${isSetup ? "" : '<button class="secondary-button" type="button" data-action="close-modal">Cancel</button>'}
+              <button class="primary-button" type="submit">${icon("check")}<span>${isSetup ? "Get started" : "Save profile"}</span></button>
+            </div>
+          </div>
+        </form>
+      `;
+
+      $("#modal-backdrop").hidden = false;
+      window.setTimeout(() => {
+        const input = $('#profile-form [name="name"]');
+        if (input) input.focus();
+      }, 20);
+    }
+
+    function handleProfileFormSubmit(form) {
+      const name = String(new FormData(form).get("name") || "").trim();
+      const imageFile = form.elements.avatar.files[0];
+      if (!name) return;
+
+      function saveProfile(avatarDataUrl = appState.profile.avatarDataUrl) {
+        const previousProfile = appState.profile;
+        const isFirstRun = profileSetupRequired;
+        appState.profile = { name: name.slice(0, 60), avatarDataUrl };
+        if (!persistState()) {
+          appState.profile = previousProfile;
+          renderProfile();
+          showToast("Profile could not be saved. Free some browser storage and try again.");
+          return;
+        }
+        profileSetupRequired = false;
+        closeModal();
+        renderApp();
+        showToast(isFirstRun ? "Welcome to Tija." : "Profile updated.");
+      }
+
+      if (!imageFile) {
+        saveProfile();
+        return;
+      }
+
+      if (!/^image\/(?:png|jpeg|webp|gif)$/.test(imageFile.type) || imageFile.size > 1024 * 1024) {
+        showToast("Choose a PNG, JPEG, WebP, or GIF image under 1 MB.");
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onerror = () => showToast("The profile picture could not be read.");
+      reader.onload = () => {
+        const avatarDataUrl = String(reader.result || "");
+        if (!/^data:image\/(?:png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(avatarDataUrl)) {
+          showToast("The selected file is not a supported image.");
+          return;
+        }
+        saveProfile(avatarDataUrl);
+      };
+      reader.readAsDataURL(imageFile);
+    }
+
+    function closeModal() {
+      if (profileSetupRequired) return;
+      $("#modal-backdrop").hidden = true;
+      editingTaskId = null;
+    }
+
+    function handleTaskFormSubmit(form) {
+      const task = appState.tasks.find(item => item.id === editingTaskId);
+      if (!task) {
+        closeModal();
+        return;
+      }
+
+      const data = new FormData(form);
+      const title = String(data.get("title") || "").trim();
+      if (!title) return;
+
+      task.title = title.slice(0, 120);
+      task.projectId = String(data.get("projectId") || "") || null;
+      task.priority = ["high", "medium", "low", "none"].includes(String(data.get("priority")))
+        ? String(data.get("priority"))
+        : "medium";
+      task.dueDate = String(data.get("dueDate") || todayISO());
+      task.dueTime = String(data.get("dueTime") || "");
+      task.notes = String(data.get("notes") || "").trim().slice(0, 600);
+
+      persistState();
+      closeModal();
+      renderApp();
+      showToast("Task updated.");
+    }
+
+    function handleProjectFormSubmit(form) {
+      const data = new FormData(form);
+      const name = String(data.get("name") || "").trim();
+      if (!name) return;
+
+      const duplicate = appState.projects.some(project =>
+        project.name.toLowerCase() === name.toLowerCase()
+      );
+
+      if (duplicate) {
+        showToast("A project with that name already exists.");
+        return;
+      }
+
+      appState.projects.push({
+        id: makeId("project"),
+        name: name.slice(0, 36)
+      });
+
+      persistState();
+      closeModal();
+      renderApp();
+      showToast("Project created.");
+    }
+
+    function toggleTask(taskId) {
+      const task = appState.tasks.find(item => item.id === taskId);
+      if (!task) return;
+
+      task.done = !task.done;
+
+      if (task.done) {
+        task.completedAt = new Date().toISOString();
+        task.completedDate = todayISO();
+      } else {
+        delete task.completedAt;
+        delete task.completedDate;
+      }
+
+      persistState();
+      renderApp();
+      showToast(task.done ? "Task completed." : "Task reopened.");
+    }
+
+    function deleteTask(taskId) {
+      const task = appState.tasks.find(item => item.id === taskId);
+      if (!task) return;
+
+      const accepted = window.confirm(`Delete "${task.title}"?`);
+      if (!accepted) return;
+
+      appState.tasks = appState.tasks.filter(item => item.id !== taskId);
+      if (appState.pinnedTaskId === taskId) appState.pinnedTaskId = null;
+
+      persistState();
+      renderApp();
+      showToast("Task deleted.");
+    }
+
+    function deleteEditingTask() {
+      if (!editingTaskId) return;
+      const taskId = editingTaskId;
+      const task = appState.tasks.find(item => item.id === taskId);
+      if (!task) return;
+
+      const accepted = window.confirm(`Delete "${task.title}"?`);
+      if (!accepted) return;
+
+      appState.tasks = appState.tasks.filter(item => item.id !== taskId);
+      if (appState.pinnedTaskId === taskId) appState.pinnedTaskId = null;
+
+      closeModal();
+      persistState();
+      renderApp();
+      showToast("Task deleted.");
+    }
+
+    function createQuickTask() {
+      const input = $("#quick-input");
+      const rawValue = input.value.trim();
+      if (!rawValue) {
+        input.focus();
+        return;
+      }
+
+      const lines = rawValue.split(/\r?\n/);
+      const titleInput = String(lines.shift() || "").trim();
+      const notes = lines.join("\n").trim();
+      const parsed = parseQuickTaskTitle(titleInput);
+      const title = parsed.title;
+      if (!title) return;
+
+      const selectedDate = $("#quick-date").value;
+      const selectedTime = $("#quick-time").value;
+      const dueDate = selectedDate || parsed.dueDate || (activeView === "upcoming"
+        ? addDays(todayISO(), 1)
+        : todayISO());
+
+      const projectId = activeView === "project" ? activeProjectId : null;
+      const task = {
+        id: makeId("task"),
+        title: title.slice(0, 120),
+        projectId,
+        dueDate,
+        dueTime: selectedTime || parsed.dueTime,
+        priority: $("#quick-priority").value || "none",
+        done: false,
+        notes: notes.slice(0, 600),
+        createdAt: new Date().toISOString()
+      };
+
+      appState.tasks.unshift(task);
+      delete appState.drafts[draftKeyFor()];
+
+      window.clearTimeout(draftSaveTimeout);
+      input.value = "";
+      $("#quick-date").value = "";
+      $("#quick-time").value = "";
+      $("#quick-priority").value = "none";
+      resizeComposer();
+
+      if (activeView === "completed") {
+        activeView = "today";
+        activeProjectId = null;
+        if (window.location.hash !== "#today") window.location.hash = "#today";
+      }
+
+      selectedTaskId = task.id;
+      persistState();
+      renderApp();
+      input.focus();
+      showToast("Task added.");
+    }
+
+    function navigateTaskSelection(direction) {
+      const rows = $$(".task-row[data-task-row]");
+      if (!rows.length) return;
+
+      let index = rows.findIndex(row => row.dataset.taskRow === selectedTaskId);
+
+      if (index === -1) {
+        index = direction > 0 ? 0 : rows.length - 1;
+      } else {
+        index = (index + direction + rows.length) % rows.length;
+      }
+
+      selectedTaskId = rows[index].dataset.taskRow;
+
+      rows.forEach(row => {
+        row.classList.toggle("is-selected", row.dataset.taskRow === selectedTaskId);
+      });
+
+      const selected = rows[index];
+      selected.focus({ preventScroll: true });
+      selected.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function openSearch() {
+      closeWorkspaceMenu();
+      closeContextMenu();
+      $("#search-overlay").hidden = false;
+      $("#search-input").value = "";
+      renderSearchResults("");
+      window.setTimeout(() => $("#search-input").focus(), 20);
+    }
+
+    function closeSearch() {
+      $("#search-overlay").hidden = true;
+    }
+
+    function renderSearchResults(query) {
+      const normalized = query.trim().toLowerCase();
+
+      if (!normalized) {
+        $("#search-results").innerHTML = `
+          <div class="search-hint">Search task names, notes, and project names.</div>
+        `;
+        return;
+      }
+
+      const taskResults = appState.tasks.filter(task => {
+        const project = findProject(task.projectId);
+        const searchable = [
+          task.title,
+          task.notes,
+          project ? project.name : ""
+        ].join(" ").toLowerCase();
+
+        return searchable.includes(normalized);
+      }).slice(0, 8);
+
+      const projectResults = appState.projects.filter(project =>
+        project.name.toLowerCase().includes(normalized)
+      ).slice(0, 4);
+
+      if (!taskResults.length && !projectResults.length) {
+        $("#search-results").innerHTML = `
+          <div class="search-hint">No matching tasks or projects.</div>
+        `;
+        return;
+      }
+
+      let markup = "";
+
+      if (projectResults.length) {
+        markup += `<div class="search-section-label">Projects</div>`;
+        markup += projectResults.map(project => {
+          const count = appState.tasks.filter(task =>
+            !task.done && task.projectId === project.id
+          ).length;
+
+          return `
+            <button class="search-result" type="button" data-search-project="${escapeHTML(project.id)}">
+              <span class="search-result-icon">${icon("list")}</span>
+              <span class="search-result-copy">
+                <strong>${escapeHTML(project.name)}</strong>
+                <small>${count} open ${count === 1 ? "task" : "tasks"}</small>
+              </span>
+              ${icon("chevron-right")}
+            </button>
+          `;
+        }).join("");
+      }
+
+      if (taskResults.length) {
+        markup += `<div class="search-section-label">Tasks</div>`;
+        markup += taskResults.map(task => {
+          const status = task.done ? "Completed" : getDuePresentation(task).label;
+
+          return `
+            <button class="search-result" type="button" data-search-task="${escapeHTML(task.id)}">
+              <span class="search-result-icon">${icon(task.done ? "check-circle" : "inbox")}</span>
+              <span class="search-result-copy">
+                <strong>${escapeHTML(task.title)}</strong>
+                <small>${escapeHTML(taskProjectName(task))}, ${escapeHTML(status)}</small>
+              </span>
+              ${icon("chevron-right")}
+            </button>
+          `;
+        }).join("");
+      }
+
+      $("#search-results").innerHTML = markup;
+    }
+
+    function showContextMenu(taskId, x, y) {
+      const task = appState.tasks.find(item => item.id === taskId);
+      if (!task) return;
+
+      contextTaskId = taskId;
+      const menu = $("#context-menu");
+
+      menu.innerHTML = `
+        <button type="button" data-context-action="focus">
+          ${icon("target")}
+          <span>Focus on this task</span>
+        </button>
+        <button type="button" data-context-action="toggle">
+          ${icon(task.done ? "rotate" : "check-circle")}
+          <span>${task.done ? "Reopen task" : "Mark complete"}</span>
+        </button>
+        <button type="button" data-context-action="edit">
+          ${icon("edit")}
+          <span>Edit task details</span>
+        </button>
+        <button type="button" data-context-action="pin">
+          ${icon("pin")}
+          <span>${appState.pinnedTaskId === taskId ? "Unpin task" : "Pin task"}</span>
+        </button>
+        <button type="button" data-context-action="copy">
+          ${icon("copy")}
+          <span>Copy task name</span>
+        </button>
+        <div class="context-separator"></div>
+        <button class="danger" type="button" data-context-action="delete">
+          ${icon("trash")}
+          <span>Delete task</span>
+        </button>
+      `;
+
+      menu.hidden = false;
+
+      const width = 200;
+      const estimatedHeight = 230;
+      const left = Math.max(8, Math.min(x, window.innerWidth - width - 8));
+      const top = Math.max(8, Math.min(y, window.innerHeight - estimatedHeight - 8));
+
+      menu.style.left = `${left}px`;
+      menu.style.top = `${top}px`;
+    }
+
+    function closeContextMenu() {
+      $("#context-menu").hidden = true;
+      contextTaskId = null;
+    }
+
+    function handleContextAction(action) {
+      const task = appState.tasks.find(item => item.id === contextTaskId);
+      if (!task) {
+        closeContextMenu();
+        return;
+      }
+
+      const taskId = task.id;
+      closeContextMenu();
+
+      if (action === "focus") {
+        openFocusMode(task);
+      } else if (action === "toggle") {
+        toggleTask(taskId);
+      } else if (action === "edit") {
+        openTaskDetails(task);
+      } else if (action === "pin") {
+        appState.pinnedTaskId = appState.pinnedTaskId === taskId ? null : taskId;
+        persistState();
+        renderApp();
+        showToast(appState.pinnedTaskId ? "Task pinned." : "Task unpinned.");
+      } else if (action === "copy") {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(task.title)
+            .then(() => showToast("Task name copied."))
+            .catch(() => showToast("Clipboard access is unavailable."));
+        } else {
+          showToast("Clipboard access is unavailable.");
+        }
+      } else if (action === "delete") {
+        deleteTask(taskId);
+      }
+    }
+
+    function openWorkspaceMenu() {
+      const menu = $("#workspace-menu");
+      menu.hidden = !menu.hidden;
+      $("#workspace-menu-button").setAttribute("aria-expanded", String(!menu.hidden));
+    }
+
+    function closeWorkspaceMenu() {
+      $("#workspace-menu").hidden = true;
+      $("#workspace-menu-button").setAttribute("aria-expanded", "false");
+    }
+
+    function clearCompletedTasks() {
+      const completed = getCompletedTasks();
+      closeWorkspaceMenu();
+
+      if (!completed.length) {
+        showToast("There are no completed tasks to clear.");
+        return;
+      }
+
+      const accepted = window.confirm(
+        `Clear ${completed.length} completed ${completed.length === 1 ? "task" : "tasks"}?`
+      );
+
+      if (!accepted) return;
+
+      appState.tasks = appState.tasks.filter(task => !task.done);
+
+      if (!appState.tasks.some(task => task.id === appState.pinnedTaskId)) {
+        appState.pinnedTaskId = null;
+      }
+
+      persistState();
+      renderApp();
+      showToast("Completed tasks cleared.");
+    }
+
+    function openSidebar() {
+      document.body.classList.add("sidebar-open");
+      $("#sidebar-scrim").hidden = false;
+    }
+
+    function closeSidebar() {
+      document.body.classList.remove("sidebar-open");
+      $("#sidebar-scrim").hidden = true;
+    }
+
+    function toggleSidebar() {
+      if (window.matchMedia("(max-width: 700px)").matches) {
+        if (document.body.classList.contains("sidebar-open")) closeSidebar();
+        else openSidebar();
+        return;
+      }
+
+      appState.sidebarCollapsed = false;
+      applySidebarPreferences();
+      persistState();
+    }
+
+    let focusTaskId = null;
+    let focusIntervalMinutes = appState.focusIntervalMinutes;
+    let breakIntervalMinutes = appState.breakIntervalMinutes;
+    let focusPhase = "focus";
+    let focusDuration = focusIntervalMinutes * 60;
+    let focusRemaining = focusDuration;
+    let focusRunning = false;
+    let focusEndAt = null;
+    let focusInterval = null;
+    let focusStartedAt = null;
+    let focusRunStartedAt = null;
+    let focusElapsedMilliseconds = 0;
+
+    function openFocusMode(task = null) {
+      closeContextMenu();
+      if (!$("#focus-backdrop").hidden) recordFocusSession();
+      stopFocusTimer();
+
+      focusTaskId = task ? task.id : null;
+      focusIntervalMinutes = appState.focusIntervalMinutes;
+      breakIntervalMinutes = appState.breakIntervalMinutes;
+      focusPhase = "focus";
+      focusDuration = focusIntervalMinutes * 60;
+      focusRemaining = focusDuration;
+      focusRunning = false;
+      focusEndAt = null;
+      focusStartedAt = null;
+      focusRunStartedAt = null;
+      focusElapsedMilliseconds = 0;
+
+      renderFocusDialog();
+      $("#focus-backdrop").hidden = false;
+      updateFocusTimerUI();
+
+      window.setTimeout(() => {
+        const closeButton = $("#focus-close-button");
+        if (closeButton) closeButton.focus();
+      }, 20);
+    }
+
+    function renderFocusDialog() {
+      const task = appState.tasks.find(item => item.id === focusTaskId);
+
+      $("#focus-content").innerHTML = `
+        <header class="focus-heading">
+          <div class="focus-heading-copy">
+            <span>Focus mode</span>
+            <h2 id="focus-dialog-title">${task ? "A session for this task" : "A session for your work"}</h2>
+          </div>
+          <button
+            class="modal-close"
+            id="focus-close-button"
+            type="button"
+            data-action="close-focus"
+            aria-label="Close focus mode"
+          >${icon("close")}</button>
+        </header>
+
+        <section class="focus-task-card" aria-label="Selected task">
+          <div class="focus-task-label">${task ? "Current task" : "Focus session"}</div>
+          <p class="focus-task-title">${task ? escapeHTML(task.title) : "No task selected. Focus on anything you choose."}</p>
+          ${task ? `<div class="focus-task-meta"><span>${escapeHTML(taskProjectName(task))}</span><span>${escapeHTML(dueTitle(task))}</span></div>` : ""}
+        </section>
+
+        <div class="focus-timer-wrap" aria-label="Focus timer">
+          <svg class="focus-timer-svg" viewBox="0 0 164 164" aria-hidden="true">
+            <circle class="focus-timer-track" cx="82" cy="82" r="70"></circle>
+            <circle class="focus-timer-progress" id="focus-timer-progress" cx="82" cy="82" r="70"></circle>
+          </svg>
+          <div class="focus-timer-center">
+            <span class="focus-timer-display" id="focus-timer-display">25:00</span>
+            <span class="focus-timer-status" id="focus-timer-status">READY</span>
+          </div>
+        </div>
+
+        <div class="focus-timer-controls">
+          <button class="focus-timer-toggle" id="focus-timer-toggle" type="button" aria-pressed="false">
+            ${icon("play", "focus-toggle-icon")}
+            <span class="focus-toggle-label" id="focus-toggle-label">Start session</span>
+          </button>
+          <button
+            id="focus-reset-button"
+            class="icon-button focus-reset-button"
+            type="button"
+            aria-label="Reset focus timer"
+            title="Reset focus timer"
+          >${icon("rotate")}</button>
+        </div>
+
+        <div class="focus-presets" aria-label="Focus session duration">
+          <button class="focus-preset ${focusIntervalMinutes === 15 ? "active" : ""}" type="button" data-focus-preset="15">15 min</button>
+          <button class="focus-preset ${focusIntervalMinutes === 25 ? "active" : ""}" type="button" data-focus-preset="25">25 min</button>
+          <button class="focus-preset ${focusIntervalMinutes === 45 ? "active" : ""}" type="button" data-focus-preset="45">45 min</button>
+          <button class="focus-preset ${focusIntervalMinutes === 60 ? "active" : ""}" type="button" data-focus-preset="60">60 min</button>
+        </div>
+        <div class="focus-interval-config">
+          <label class="focus-custom-duration">
+            Focus
+            <input class="focus-interval-input" id="focus-interval-minutes" type="number" min="1" max="720" value="${focusIntervalMinutes}" aria-label="Focus interval in minutes">
+            min
+          </label>
+          <label class="focus-custom-duration">
+            Break
+            <input class="break-interval-input" id="break-interval-minutes" type="number" min="1" max="60" value="${breakIntervalMinutes}" aria-label="Break interval in minutes">
+            min
+          </label>
+        </div>
+
+        ${task ? `
+          <footer class="focus-footer">
+            <button class="secondary-button" type="button" data-action="edit-focused-task">
+              ${icon("edit")}<span>Edit task</span>
+            </button>
+            <button class="primary-button focus-complete-button" type="button" data-action="complete-focused-task">
+              ${icon("check")}<span>Complete task</span>
+            </button>
+          </footer>
+        ` : ""}
+      `;
+    }
+
+    function updateFocusTimerUI() {
+      const minutes = Math.floor(focusRemaining / 60);
+      const seconds = focusRemaining % 60;
+      const timeText = `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+
+      const completedFraction = focusDuration
+        ? 1 - focusRemaining / focusDuration
+        : 0;
+      const phaseLabel = focusPhase === "focus" ? "FOCUS" : "BREAK";
+      const statusText = focusRunning
+        ? `${phaseLabel} IN PROGRESS`
+        : focusRemaining < focusDuration
+          ? `${phaseLabel} PAUSED`
+          : `${phaseLabel} READY`;
+      const toggleText = focusRunning
+        ? `Pause ${focusPhase}`
+        : focusRemaining < focusDuration
+          ? `Resume ${focusPhase}`
+          : `Start ${focusPhase}`;
+
+      $$(".focus-timer-display").forEach(display => {
+        display.textContent = timeText;
+      });
+      $$(".focus-timer-progress").forEach(progress => {
+        progress.style.strokeDashoffset = String(439.82 * completedFraction);
+      });
+      $$(".focus-timer-status").forEach(status => {
+        status.textContent = statusText;
+      });
+      $$(".focus-toggle-label").forEach(label => {
+        label.textContent = toggleText;
+      });
+      $$(".focus-timer-toggle").forEach(button => {
+        button.setAttribute("aria-pressed", String(focusRunning));
+        const toggleIcon = $(".focus-toggle-icon", button);
+        if (toggleIcon) {
+          toggleIcon.innerHTML = `<use href="#i-${focusRunning ? "pause" : "play"}"></use>`;
+        }
+      });
+
+      $$(".focus-preset").forEach(button => {
+        button.classList.toggle(
+          "active",
+          Number(button.dataset.focusPreset) === focusIntervalMinutes
+        );
+      });
+      $$(".focus-interval-input").forEach(input => {
+        input.value = String(focusIntervalMinutes);
+      });
+      $$(".break-interval-input").forEach(input => {
+        input.value = String(breakIntervalMinutes);
+      });
+
+      const focusTotal = $("#focus-total-time");
+      if (focusTotal) {
+        const savedSeconds = appState.focusSessions.reduce((total, session) => total + session.seconds, 0);
+        const liveSeconds = focusPhase === "focus"
+          ? Math.floor((focusElapsedMilliseconds + (
+            focusRunning && focusRunStartedAt ? Date.now() - focusRunStartedAt : 0
+          )) / 1000)
+          : 0;
+        focusTotal.textContent = formatFocusTime(savedSeconds + liveSeconds);
+      }
+    }
+
+    function stopFocusTimer() {
+      if (focusInterval) window.clearInterval(focusInterval);
+      focusInterval = null;
+      focusRunning = false;
+      focusEndAt = null;
+    }
+
+    function pauseFocusTimer() {
+      if (focusEndAt) {
+        focusRemaining = Math.max(0, Math.ceil((focusEndAt - Date.now()) / 1000));
+      }
+
+      if (focusRunStartedAt) {
+        focusElapsedMilliseconds += Date.now() - focusRunStartedAt;
+        focusRunStartedAt = null;
+      }
+      stopFocusTimer();
+      recordFocusSession();
+      updateFocusTimerUI();
+    }
+
+    function recordFocusSession() {
+      const runningMilliseconds = focusRunning && focusRunStartedAt
+        ? Date.now() - focusRunStartedAt
+        : 0;
+      const elapsedMilliseconds = Math.min(
+        focusDuration * 1000,
+        focusElapsedMilliseconds + runningMilliseconds
+      );
+      const seconds = Math.floor(elapsedMilliseconds / 1000);
+
+      if (focusPhase === "focus" && seconds > 0 && focusStartedAt) {
+        const task = appState.tasks.find(item => item.id === focusTaskId);
+        appState.focusSessions.push({
+          id: makeId("focus"),
+          seconds,
+          startedAt: focusStartedAt,
+          endedAt: new Date().toISOString(),
+          ...(task ? { taskTitle: task.title } : {})
+        });
+        appState.focusSessions = appState.focusSessions.slice(-1000);
+        persistState();
+        if (activeView === "focus" || activeView === "statistics") renderProductivityPage();
+      }
+
+      focusStartedAt = null;
+      focusRunStartedAt = null;
+      focusElapsedMilliseconds = 0;
+    }
+
+    function tickFocusTimer() {
+      if (!focusEndAt) return;
+
+      focusRemaining = Math.max(0, Math.ceil((focusEndAt - Date.now()) / 1000));
+      updateFocusTimerUI();
+
+      if (focusRemaining === 0) {
+        const completedPhase = focusPhase;
+        recordFocusSession();
+        stopFocusTimer();
+        if (completedPhase === "focus") {
+          focusPhase = "break";
+          focusDuration = breakIntervalMinutes * 60;
+          focusRemaining = focusDuration;
+        } else {
+          focusPhase = "focus";
+          focusDuration = focusIntervalMinutes * 60;
+          focusRemaining = focusDuration;
+        }
+        updateFocusTimerUI();
+
+        if (completedPhase === "focus") {
+          const task = appState.tasks.find(item => item.id === focusTaskId);
+          showToast(task ? `Focus session finished: ${task.title}. Time for a break.` : "Focus session finished. Time for a break.");
+        } else {
+          showToast("Break finished. Ready for another focus block.");
+        }
+      }
+    }
+
+    function startFocusTimer() {
+      if (focusRemaining <= 0) focusRemaining = focusDuration;
+
+      if (!focusStartedAt) focusStartedAt = new Date().toISOString();
+      focusRunning = true;
+      focusRunStartedAt = Date.now();
+      focusEndAt = Date.now() + focusRemaining * 1000;
+      focusInterval = window.setInterval(tickFocusTimer, 250);
+      updateFocusTimerUI();
+    }
+
+    function resetFocusTimer() {
+      if (focusRunning && focusRunStartedAt) {
+        focusElapsedMilliseconds += Date.now() - focusRunStartedAt;
+      }
+      stopFocusTimer();
+      recordFocusSession();
+      focusRemaining = focusDuration;
+      updateFocusTimerUI();
+    }
+
+    function closeFocusMode() {
+      if (focusRunning && focusRunStartedAt) {
+        focusElapsedMilliseconds += Date.now() - focusRunStartedAt;
+      }
+      stopFocusTimer();
+      recordFocusSession();
+      $("#focus-backdrop").hidden = true;
+      focusTaskId = null;
+    }
+
+    function completeFocusedTask() {
+      const taskId = focusTaskId;
+      closeFocusMode();
+      if (taskId) toggleTask(taskId);
+    }
+
+    document.addEventListener("click", event => {
+      const target = event.target;
+
+      if (
+        Date.now() < suppressTaskClickUntil &&
+        target.closest("[data-task-row]")
+      ) {
+        event.preventDefault();
+        return;
+      }
+
+      const clickedButton = target.closest("button");
+      const actionButton = target.closest("[data-action]");
+
+      if (!target.closest(".workspace-menu-wrap")) closeWorkspaceMenu();
+
+      if (!target.closest("#context-menu") && !target.closest("[data-task-menu]")) {
+        closeContextMenu();
+      }
+
+      if (target === $("#sidebar-scrim")) {
+        closeSidebar();
+        return;
+      }
+
+      if (clickedButton && clickedButton.id === "sidebar-toggle-button") {
+        toggleSidebar();
+        return;
+      }
+
+      if (clickedButton && clickedButton.id === "edit-profile-button") {
+        openProfileModal();
+        return;
+      }
+
+      if (clickedButton && clickedButton.id === "workspace-menu-button") {
+        openWorkspaceMenu();
+        return;
+      }
+
+      if (clickedButton && clickedButton.id === "add-project-button") {
+        openProjectModal();
+        return;
+      }
+
+      if (clickedButton && clickedButton.id === "quick-send-button") {
+        createQuickTask();
+        return;
+      }
+
+      if (clickedButton && clickedButton.id === "sort-select") return;
+
+      if (actionButton) {
+        const action = actionButton.dataset.action;
+
+        if (action === "close-modal") {
+          closeModal();
+        } else if (action === "search") {
+          closeWorkspaceMenu();
+          openSearch();
+        } else if (action === "delete-editing-task") {
+          deleteEditingTask();
+        } else if (action === "new-project") {
+          closeWorkspaceMenu();
+          openProjectModal();
+        } else if (action === "shortcuts") {
+          closeWorkspaceMenu();
+          showToast("Shortcuts: J and K navigate, Space completes, slash searches.");
+        } else if (action === "clear-completed") {
+          clearCompletedTasks();
+        } else if (action === "unpin-task") {
+          appState.pinnedTaskId = null;
+          persistState();
+          renderPinnedBanner();
+          showToast("Pinned task removed.");
+        } else if (action === "close-focus") {
+          closeFocusMode();
+        } else if (action === "edit-focused-task") {
+          const task = appState.tasks.find(item => item.id === focusTaskId);
+          closeFocusMode();
+          if (task) openTaskDetails(task);
+        } else if (action === "complete-focused-task") {
+          completeFocusedTask();
+        } else if (action === "start-focus-session") {
+          openFocusMode();
+        }
+
+        return;
+      }
+
+      const quoteAction = target.closest("[data-quote-action]");
+      if (quoteAction) {
+        handleQuoteAction(quoteAction.dataset.quoteAction);
+        return;
+      }
+
+      const viewButton = target.closest("[data-view]");
+      if (viewButton) {
+        setView(viewButton.dataset.view);
+        return;
+      }
+
+      const projectButton = target.closest("[data-project-view]");
+      if (projectButton) {
+        setView("project", projectButton.dataset.projectView);
+        return;
+      }
+
+      const inlineButton = target.closest("[data-inline-edit]");
+      if (inlineButton) {
+        const taskId = inlineButton.dataset.taskId;
+        const field = inlineButton.dataset.inlineEdit;
+
+        if (field === "title") beginInlineTitleEdit(taskId, inlineButton);
+        else if (field === "due") beginInlineDueEdit(taskId, inlineButton);
+        else if (field === "priority") beginInlinePriorityEdit(taskId, inlineButton);
+
+        return;
+      }
+
+      const completeButton = target.closest("[data-complete-id]");
+      if (completeButton) {
+        toggleTask(completeButton.dataset.completeId);
+        return;
+      }
+
+      const taskMenuButton = target.closest("[data-task-menu]");
+      if (taskMenuButton) {
+        const rect = taskMenuButton.getBoundingClientRect();
+        showContextMenu(
+          taskMenuButton.dataset.taskMenu,
+          rect.right - 200,
+          rect.bottom + 4
+        );
+        return;
+      }
+
+      const contextAction = target.closest("[data-context-action]");
+      if (contextAction) {
+        handleContextAction(contextAction.dataset.contextAction);
+        return;
+      }
+
+      const searchTaskButton = target.closest("[data-search-task]");
+      if (searchTaskButton) {
+        const task = appState.tasks.find(item => item.id === searchTaskButton.dataset.searchTask);
+        closeSearch();
+        if (task) focusTask(task);
+        return;
+      }
+
+      const searchProjectButton = target.closest("[data-search-project]");
+      if (searchProjectButton) {
+        closeSearch();
+        setView("project", searchProjectButton.dataset.searchProject);
+        return;
+      }
+
+      const jumpTaskButton = target.closest("[data-jump-task]");
+      if (jumpTaskButton) {
+        const task = appState.tasks.find(item => item.id === jumpTaskButton.dataset.jumpTask);
+        if (task) focusTask(task);
+        return;
+      }
+
+      const row = target.closest("[data-task-row]");
+      if (row) {
+        selectedTaskId = row.dataset.taskRow;
+        $$(".task-row").forEach(item => {
+          item.classList.toggle("is-selected", item.dataset.taskRow === selectedTaskId);
+        });
+      }
+    });
+
+    document.addEventListener("submit", event => {
+      if (event.target.id === "task-form") {
+        event.preventDefault();
+        handleTaskFormSubmit(event.target);
+      } else if (event.target.id === "project-form") {
+        event.preventDefault();
+        handleProjectFormSubmit(event.target);
+      } else if (event.target.id === "profile-form") {
+        event.preventDefault();
+        handleProfileFormSubmit(event.target);
+      }
+    });
+
+    $("#sort-select").addEventListener("change", event => {
+      sortMode = event.target.value;
+      renderTasks();
+    });
+
+    $("#quick-input").addEventListener("input", () => {
+      resizeComposer();
+      saveDraft();
+    });
+
+    $("#quick-input").addEventListener("keydown", event => {
+      if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
+        event.preventDefault();
+        createQuickTask();
+        return;
+      }
+
+      if (event.key === "ArrowUp" && !event.target.value.trim()) {
+        const mostRecent = [...appState.tasks]
+          .sort((a, b) =>
+            String(b.createdAt || "").localeCompare(String(a.createdAt || ""))
+          )[0];
+
+        if (mostRecent) {
+          event.preventDefault();
+          focusTask(mostRecent);
+
+          window.setTimeout(() => {
+            const titleButton = document.querySelector(
+              `[data-inline-edit="title"][data-task-id="${CSS.escape(mostRecent.id)}"]`
+            );
+            if (titleButton) beginInlineTitleEdit(mostRecent.id, titleButton);
+          }, 80);
+        }
+      }
+    });
+
+    $("#search-input").addEventListener("input", event => {
+      renderSearchResults(event.target.value);
+    });
+
+    $("#modal-backdrop").addEventListener("click", event => {
+      if (event.target === $("#modal-backdrop")) closeModal();
+    });
+
+    $("#search-overlay").addEventListener("click", event => {
+      if (event.target === $("#search-overlay")) closeSearch();
+    });
+
+    $("#focus-backdrop").addEventListener("click", event => {
+      if (event.target === $("#focus-backdrop")) closeFocusMode();
+    });
+
+    document.addEventListener("contextmenu", event => {
+      const row = event.target.closest("[data-task-row]");
+      if (!row) return;
+
+      event.preventDefault();
+      showContextMenu(row.dataset.taskRow, event.clientX, event.clientY);
+    });
+
+    document.addEventListener("pointerdown", event => {
+      const row = event.target.closest("[data-task-row]");
+      if (!row || event.pointerType !== "touch") return;
+
+      window.clearTimeout(longPressTimeout);
+      longPressTimeout = window.setTimeout(() => {
+        const rect = row.getBoundingClientRect();
+        showContextMenu(row.dataset.taskRow, rect.left + 12, rect.top + 12);
+        suppressTaskClickUntil = Date.now() + 650;
+      }, 550);
+    });
+
+    ["pointerup", "pointercancel", "pointerleave"].forEach(eventName => {
+      document.addEventListener(eventName, () => {
+        window.clearTimeout(longPressTimeout);
+      }, { passive: true });
+    });
+
+    document.addEventListener("keydown", event => {
+      const target = event.target;
+      const isEditable = target.matches("input, textarea, select, [contenteditable='true']");
+      const isModalOpen =
+        !$("#modal-backdrop").hidden ||
+        !$("#search-overlay").hidden ||
+        !$("#focus-backdrop").hidden;
+
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        if (!isModalOpen || !$("#search-overlay").hidden) openSearch();
+        return;
+      }
+
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "f") {
+        event.preventDefault();
+        if (!isModalOpen || !$("#search-overlay").hidden) openSearch();
+        return;
+      }
+
+      if (event.key === "Escape") {
+        if (!$("#search-overlay").hidden) {
+          closeSearch();
+          return;
+        }
+        if (!$("#focus-backdrop").hidden) {
+          closeFocusMode();
+          return;
+        }
+        if (!$("#modal-backdrop").hidden) {
+          closeModal();
+          return;
+        }
+        closeContextMenu();
+        closeWorkspaceMenu();
+        closeSidebar();
+        return;
+      }
+
+      if (isModalOpen) return;
+
+      if (event.key === "/" && !isEditable) {
+        event.preventDefault();
+        openSearch();
+        return;
+      }
+
+      if (!isEditable && event.key.toLowerCase() === "n") {
+        event.preventDefault();
+        $("#quick-input").focus();
+        return;
+      }
+
+      if (!isEditable && event.key.toLowerCase() === "j") {
+        event.preventDefault();
+        navigateTaskSelection(1);
+        return;
+      }
+
+      if (!isEditable && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        navigateTaskSelection(-1);
+        return;
+      }
+
+      if (
+        event.code === "Space" &&
+        !isEditable &&
+        !target.closest("button") &&
+        selectedTaskId
+      ) {
+        event.preventDefault();
+        toggleTask(selectedTaskId);
+      }
+    });
+
+    $("#workspace-menu-button").addEventListener("keydown", event => {
+      if (event.key === "ArrowDown" && $("#workspace-menu").hidden) {
+        event.preventDefault();
+        openWorkspaceMenu();
+        $("#workspace-menu button")?.focus();
+      }
+    });
+
+    document.addEventListener("click", event => {
+      const target = event.target;
+      if (!target.closest("#focus-backdrop, #productivity-panel")) return;
+
+      const toggle = target.closest(".focus-timer-toggle");
+      const reset = target.closest(".focus-reset-button");
+      const preset = target.closest("[data-focus-preset]");
+
+      if (toggle) {
+        if (focusRunning) pauseFocusTimer();
+        else startFocusTimer();
+        return;
+      }
+
+      if (reset) {
+        resetFocusTimer();
+        return;
+      }
+
+      if (preset) {
+        if (focusRunning) pauseFocusTimer();
+        else recordFocusSession();
+        stopFocusTimer();
+        focusIntervalMinutes = Number(preset.dataset.focusPreset);
+        appState.focusIntervalMinutes = focusIntervalMinutes;
+        focusPhase = "focus";
+        focusDuration = focusIntervalMinutes * 60;
+        focusRemaining = focusDuration;
+        persistState();
+        updateFocusTimerUI();
+      }
+    });
+
+    document.addEventListener("change", event => {
+      if (!event.target.closest("#focus-backdrop, #productivity-panel")) return;
+
+      const minutes = Number(event.target.value);
+
+      if (event.target.classList.contains("focus-interval-input")) {
+        if (!Number.isInteger(minutes) || minutes < 1 || minutes > 720) {
+          event.target.value = String(focusIntervalMinutes);
+          showToast("Choose a focus interval from 1 to 720 minutes.");
+          return;
+        }
+        if (focusRunning) pauseFocusTimer();
+        else recordFocusSession();
+        stopFocusTimer();
+        focusIntervalMinutes = minutes;
+        appState.focusIntervalMinutes = minutes;
+        focusPhase = "focus";
+        focusDuration = minutes * 60;
+        focusRemaining = focusDuration;
+        persistState();
+        updateFocusTimerUI();
+      } else if (event.target.classList.contains("break-interval-input")) {
+        if (!Number.isInteger(minutes) || minutes < 1 || minutes > 60) {
+          event.target.value = String(breakIntervalMinutes);
+          showToast("Choose a break interval from 1 to 60 minutes.");
+          return;
+        }
+        if (focusRunning && focusPhase === "break") pauseFocusTimer();
+        breakIntervalMinutes = minutes;
+        appState.breakIntervalMinutes = minutes;
+        if (focusPhase === "break") {
+          focusDuration = minutes * 60;
+          focusRemaining = focusDuration;
+        }
+        persistState();
+        updateFocusTimerUI();
+      }
+    });
+
+    const sidebarResizeHandle = $("#sidebar-resize-handle");
+    let sidebarResizePointerId = null;
+    sidebarResizeHandle.addEventListener("pointerdown", event => {
+      if (window.matchMedia("(max-width: 700px)").matches) return;
+      sidebarResizePointerId = event.pointerId;
+      sidebarResizeHandle.classList.add("is-resizing");
+      sidebarResizeHandle.setPointerCapture(event.pointerId);
+      event.preventDefault();
+    });
+    sidebarResizeHandle.addEventListener("pointermove", event => {
+      if (event.pointerId !== sidebarResizePointerId) return;
+      if (event.clientX < 140) {
+        appState.sidebarCollapsed = true;
+      } else {
+        appState.sidebarCollapsed = false;
+        appState.sidebarWidth = Math.min(420, Math.max(220, event.clientX));
+      }
+      applySidebarPreferences();
+    });
+    function finishSidebarResize(event) {
+      if (event.pointerId !== sidebarResizePointerId) return;
+      sidebarResizePointerId = null;
+      sidebarResizeHandle.classList.remove("is-resizing");
+      persistState();
+    }
+    sidebarResizeHandle.addEventListener("pointerup", finishSidebarResize);
+    sidebarResizeHandle.addEventListener("pointercancel", finishSidebarResize);
+    sidebarResizeHandle.addEventListener("keydown", event => {
+      if (!["ArrowLeft", "ArrowRight"].includes(event.key)) return;
+      event.preventDefault();
+      const direction = event.key === "ArrowRight" ? 1 : -1;
+      if (appState.sidebarCollapsed) {
+        if (direction > 0) appState.sidebarCollapsed = false;
+      } else if (direction < 0 && appState.sidebarWidth <= 220) {
+        appState.sidebarCollapsed = true;
+      } else {
+        appState.sidebarWidth = Math.min(420, Math.max(220, appState.sidebarWidth + direction * 16));
+      }
+      applySidebarPreferences();
+      persistState();
+    });
+    window.addEventListener("resize", applySidebarPreferences);
+
+    window.addEventListener("online", () => {
+      if (!$("#save-status").hidden) {
+        updateSaveStatus("Online", "saved");
+        window.setTimeout(() => {
+          $("#save-status").hidden = true;
+        }, 1400);
+      }
+    });
+
+    window.addEventListener("offline", () => {
+      if (!$("#save-status").hidden) {
+        updateSaveStatus("Offline, saved locally", "offline");
+      }
+    });
+
+    window.addEventListener("pagehide", () => {
+      if (focusRunning && focusRunStartedAt) {
+        focusElapsedMilliseconds += Date.now() - focusRunStartedAt;
+        focusRunStartedAt = null;
+      }
+      recordFocusSession();
+      stopFocusTimer();
+    });
+
+    window.setInterval(() => {
+      const hasInlineEditor = document.querySelector(
+        ".inline-title-input, .inline-due-editor, .priority-select-inline"
+      );
+
+      if (
+        !hasInlineEditor &&
+        $("#modal-backdrop").hidden &&
+        $("#search-overlay").hidden &&
+        $("#focus-backdrop").hidden
+      ) {
+        renderTasks();
+      }
+    }, 60000);
+
+    window.addEventListener("hashchange", () => {
+      const route = parseHashRoute();
+      if (route.view === activeView && route.projectId === activeProjectId) return;
+      setView(route.view, route.projectId);
+    });
+
+    renderApp();
+    restoreDraft();
+    if (profileSetupRequired) openProfileModal(true);
+
+  </script>
+</body>
+</html>
