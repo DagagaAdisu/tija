@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#1E292F">
   <title>Tija | Personal productivity</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%234b988b'/%3E%3Cpath d='M14 18h36M25 18v30m14-18h11m-11 12h8' fill='none' stroke='%23fff' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='8' y='8' width='22' height='22' rx='6' fill='%23EBFFDC'/%3E%3Crect x='34' y='8' width='22' height='22' rx='6' fill='%23E86F68'/%3E%3Crect x='8' y='34' width='22' height='22' rx='6' fill='%235AA9E6'/%3E%3Crect x='34' y='34' width='22' height='22' rx='6' fill='%23F2C14E'/%3E%3C/svg%3E">
   <style>
     /* # App styling */
     :root {
@@ -23,11 +23,12 @@
       --muted: #a7b3bf;
       --muted-soft: #97a6b4;
       --muted-dim: #8292a1;
-      --accent: #4b988b;
-      --accent-hover: #61b29f;
-      --accent-text: #92d4c2;
-      --accent-soft: rgba(75, 152, 139, 0.2);
-      --good: #78d5ae;
+      --accent: #EBFFDC;
+      --accent-hover: #d8ecc8;
+      --accent-text: #EBFFDC;
+      --accent-ink: #203027;
+      --accent-soft: rgba(235, 255, 220, 0.2);
+      --good: #EBFFDC;
       --good-soft: rgba(80, 196, 154, 0.15);
       --warning: #e1b265;
       --warning-soft: rgba(225, 166, 76, 0.15);
@@ -163,6 +164,16 @@
       align-items: center;
       gap: 8px;
       min-width: 0;
+      padding: 0;
+      text-align: left;
+      background: transparent;
+      border: 0;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .brand-row:hover .brand-name {
+      color: var(--accent-text);
     }
 
     .brand-mark {
@@ -170,21 +181,27 @@
       width: 32px;
       height: 32px;
       flex: 0 0 auto;
-      place-items: center;
-      color: #fff;
-      background: var(--accent);
-      border: 1px solid rgba(226, 218, 255, 0.18);
-      border-radius: 10px;
+      grid-template-columns: repeat(2, 12px);
+      grid-template-rows: repeat(2, 12px);
+      gap: 3px;
+      place-content: center;
     }
 
-    .brand-mark svg {
-      width: 21px;
-      height: 21px;
+    .brand-mark span {
+      width: 12px;
+      height: 12px;
+      border-radius: 3.5px;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
     }
+
+    .brand-mark span:nth-child(1) { background: #EBFFDC; }
+    .brand-mark span:nth-child(2) { background: #E86F68; }
+    .brand-mark span:nth-child(3) { background: #5AA9E6; }
+    .brand-mark span:nth-child(4) { background: #F2C14E; }
 
     .brand-name {
       color: var(--text);
-      font-size: 17px;
+      font-size: 18px;
       font-weight: 740;
       letter-spacing: -0.6px;
     }
@@ -273,51 +290,42 @@
       color: var(--muted);
     }
 
-    .identity-card {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      min-width: 0;
-      margin: 16px 0;
-      padding: 12px;
-      background: rgba(255, 255, 255, 0.035);
-      border: 1px solid rgba(185, 203, 221, 0.1);
-      border-radius: 12px;
-      width: 100%;
-      color: inherit;
-      text-align: left;
-      cursor: pointer;
-    }
-
-    .identity-card:hover {
-      background: rgba(255, 255, 255, 0.065);
-      border-color: rgba(185, 203, 221, 0.2);
-    }
-
     .avatar {
       position: relative;
       display: grid;
-      width: 40px;
-      height: 40px;
+      width: 36px;
+      height: 36px;
       flex: 0 0 auto;
       place-items: center;
       color: #f5f0ff;
       background: linear-gradient(145deg, #66b6a3, #255c59);
       border: 1px solid rgba(234, 223, 255, 0.24);
       border-radius: 50%;
-      font-size: 11px;
+      font-size: 13px;
       font-weight: 760;
     }
 
-    .avatar-status {
-      position: absolute;
-      right: 0;
-      bottom: 0;
-      width: 10px;
-      height: 10px;
-      background: var(--good);
-      border: 2px solid var(--sidebar);
+    .profile-button {
+      display: grid;
+      width: 40px;
+      height: 40px;
+      flex: 0 0 auto;
+      place-items: center;
+      padding: 0;
+      background: transparent;
+      border: 1px solid transparent;
       border-radius: 50%;
+      cursor: pointer;
+      transition: background 140ms ease, border-color 140ms ease;
+    }
+
+    .profile-button:hover {
+      background: rgba(255, 255, 255, 0.06);
+      border-color: rgba(182, 199, 216, 0.16);
+    }
+
+    .profile-button .avatar {
+      overflow: hidden;
     }
 
     .avatar img,
@@ -328,31 +336,6 @@
       height: 100%;
       border-radius: 50%;
       object-fit: cover;
-    }
-
-    .identity-copy {
-      min-width: 0;
-      flex: 1;
-    }
-
-    .identity-copy strong,
-    .identity-copy span {
-      display: block;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .identity-copy strong {
-      color: var(--text);
-      font-size: 11px;
-      font-weight: 680;
-    }
-
-    .identity-copy span {
-      margin-top: 4px;
-      color: var(--muted-soft);
-      font-size: 9px;
     }
 
     .sidebar-label {
@@ -878,9 +861,9 @@
     .date-separator {
       display: flex;
       align-items: center;
-      justify-content: center;
+      justify-content: flex-start;
       gap: 8px;
-      margin: 6px 0 8px;
+      margin: 6px 4px 8px;
       color: var(--muted);
       font-size: 8px;
       font-weight: 700;
@@ -888,19 +871,10 @@
       text-transform: uppercase;
     }
 
-    .date-separator::before,
-    .date-separator::after {
-      width: min(88px, 15%);
-      height: 1px;
-      background: #3a4b5c;
-      content: "";
-    }
-
     .date-separator-count {
       display: inline-grid;
       min-width: 18px;
       height: 18px;
-      margin-left: -4px;
       padding: 0 4px;
       place-items: center;
       color: var(--muted);
@@ -1193,12 +1167,13 @@
     }
 
     .inline-edit-action:hover {
-      color: #fff;
+      color: var(--accent-ink);
       background: var(--accent);
       border-color: var(--accent);
     }
 
     .inline-edit-action.cancel:hover {
+      color: var(--text);
       background: #354657;
       border-color: #53677a;
     }
@@ -1260,7 +1235,7 @@
 
     .composer-footer {
       z-index: 4;
-      padding: 8px 24px 10px;
+      padding: 12px 24px 14px;
       background: var(--sidebar);
       border-top: 1px solid var(--line);
     }
@@ -1272,53 +1247,49 @@
 
     .composer-card {
       display: flex;
-      align-items: flex-end;
+      align-items: center;
       gap: 8px;
-      min-height: 44px;
-      padding: 5px 6px 5px 12px;
+      min-height: 56px;
+      padding: 7px 8px 7px 14px;
+      flex-wrap: wrap;
       background: #1E292F;
       border: 1px solid #3a4d5f;
-      border-radius: 10px;
+      border-radius: 12px;
       transition: border-color 140ms ease, box-shadow 140ms ease;
-    }
-
-    .composer-card:focus-within {
-      border-color: #58a18f;
-      box-shadow: 0 0 0 2px rgba(75, 152, 139, 0.2);
     }
 
     .composer-input {
       display: block;
       width: 100%;
       min-width: 0;
-      min-height: 32px;
+      min-height: 40px;
       max-height: 120px;
-      flex: 1;
-      padding: 7px 2px 5px;
+      flex: 1 1 280px;
+      padding: 9px 2px 7px;
       overflow-y: auto;
       color: var(--text);
       background: transparent;
       border: 0;
       outline: none;
       resize: none;
-      font-size: 10px;
+      font-size: 14px;
       line-height: 1.45;
     }
 
     .composer-input::placeholder {
-      color: var(--muted);
+      color: var(--muted-soft);
     }
 
     .composer-send {
       display: grid;
-      width: 34px;
-      height: 34px;
+      width: 40px;
+      height: 40px;
       flex: 0 0 auto;
       place-items: center;
-      color: #fff;
+      color: var(--accent-ink);
       background: var(--accent);
-      border: 1px solid rgba(152, 212, 196, 0.2);
-      border-radius: 8px;
+      border: 1px solid rgba(32, 48, 39, 0.18);
+      border-radius: 9px;
       cursor: pointer;
       transition: background 140ms ease, transform 140ms ease;
     }
@@ -1337,40 +1308,45 @@
       display: flex;
       align-items: center;
       flex-wrap: wrap;
-      gap: 8px 16px;
-      padding: 8px 2px 0;
-    }
-
-    .composer-option {
-      display: flex;
-      align-items: center;
+      flex: 0 0 auto;
       gap: 6px;
-      color: var(--muted);
-      font-size: 8px;
     }
 
-    .composer-option select,
-    .composer-option input {
-      min-height: 28px;
-      padding: 0 7px;
+    .composer-options select,
+    .composer-options input {
+      min-height: 40px;
+      padding: 0 9px;
       color: var(--text-soft);
       color-scheme: dark;
       background: #1E292F;
       border: 1px solid #3c4e60;
-      border-radius: 7px;
-      font: inherit;
+      border-radius: 8px;
+      font-size: 12px;
+      transition: border-color 140ms ease, box-shadow 140ms ease;
     }
 
-    .composer-option select {
-      min-width: 82px;
+    .composer-options select:focus,
+    .composer-options input:focus {
+      border-color: #3c4e60;
+      box-shadow: none;
     }
 
-    .composer-option input[type="date"] {
+    .composer-input:focus-visible,
+    .composer-options select:focus-visible,
+    .composer-options input:focus-visible {
+      outline: none;
+    }
+
+    .composer-options select {
+      width: 92px;
+    }
+
+    .composer-options input[type="date"] {
       width: 132px;
     }
 
-    .composer-option input[type="time"] {
-      width: 96px;
+    .composer-options input[type="time"] {
+      width: 100px;
     }
 
     .modal-backdrop,
@@ -1436,7 +1412,7 @@
     .modal-heading p {
       margin: 5px 0 0;
       color: var(--muted);
-      font-size: 9px;
+      font-size: 11px;
       line-height: 1.5;
     }
 
@@ -1478,7 +1454,7 @@
 
     .form-field > span {
       color: var(--text-soft);
-      font-size: 9px;
+      font-size: 12px;
       font-weight: 640;
     }
 
@@ -1487,21 +1463,21 @@
     .form-field textarea {
       width: 100%;
       min-width: 0;
-      min-height: 38px;
-      padding: 0 9px;
+      min-height: 42px;
+      padding: 0 12px;
       color: var(--text-soft);
       color-scheme: dark;
       background: #1E292F;
       border: 1px solid #3c4e60;
       border-radius: 8px;
       outline: none;
-      font-size: 9px;
+      font-size: 13px;
       transition: border-color 140ms ease, box-shadow 140ms ease;
     }
 
     .form-field textarea {
-      min-height: 76px;
-      padding: 8px 9px;
+      min-height: 88px;
+      padding: 10px 12px;
       resize: vertical;
       line-height: 1.5;
     }
@@ -1515,7 +1491,7 @@
 
     .form-field input::placeholder,
     .form-field textarea::placeholder {
-      color: var(--muted-dim);
+      color: var(--muted-soft);
     }
 
     .modal-footer {
@@ -1546,15 +1522,15 @@
       padding: 0 10px;
       border-radius: 8px;
       cursor: pointer;
-      font-size: 9px;
+      font-size: 12px;
       font-weight: 630;
       transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
     }
 
     .primary-button {
-      color: #fff;
+      color: var(--accent-ink);
       background: var(--accent);
-      border: 1px solid #8876c7;
+      border: 1px solid rgba(32, 48, 39, 0.18);
     }
 
     .primary-button:hover {
@@ -1852,9 +1828,9 @@
       min-height: 42px;
       flex: 0 0 auto;
       padding: 0 14px;
-      color: #fff;
+      color: var(--accent-ink);
       background: var(--accent);
-      border: 1px solid #5ba998;
+      border: 1px solid rgba(32, 48, 39, 0.18);
       border-radius: 9px;
       cursor: pointer;
       font-size: 11px;
@@ -1893,21 +1869,6 @@
       border: 1px solid var(--line);
       border-radius: 18px;
       box-shadow: 0 18px 44px rgba(0, 0, 0, 0.18);
-    }
-
-    .focus-pomodoro-heading span {
-      color: var(--accent-text);
-      font-size: 8px;
-      font-weight: 740;
-      letter-spacing: 1.2px;
-      text-transform: uppercase;
-    }
-
-    .focus-pomodoro-heading h2 {
-      margin: 4px 0 0;
-      color: var(--text);
-      font-size: 18px;
-      font-weight: 680;
     }
 
     .focus-page .metric-grid {
@@ -2338,6 +2299,19 @@
       letter-spacing: 0.7px;
     }
 
+    .focus-pomodoro-card .focus-timer-wrap {
+      width: 188px;
+      height: 188px;
+    }
+
+    .focus-pomodoro-card .focus-timer-display {
+      color: var(--text);
+      font-family: "Cascadia Mono", "Consolas", monospace;
+      font-size: 46px;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+
     .focus-timer-controls {
       display: flex;
       align-items: center;
@@ -2353,9 +2327,9 @@
       min-width: 152px;
       min-height: 38px;
       padding: 0 12px;
-      color: #fff;
+      color: var(--accent-ink);
       background: var(--accent);
-      border: 1px solid #5ba998;
+      border: 1px solid rgba(32, 48, 39, 0.18);
       border-radius: 8px;
       cursor: pointer;
       font-size: 9px;
@@ -2644,15 +2618,37 @@
       }
 
       .composer-card {
-        min-height: 48px;
+        min-height: 56px;
+        gap: 8px 6px;
+        padding: 8px;
       }
 
       .composer-input {
-        min-height: 36px;
-        font-size: 10px;
+        order: 1;
+        flex-basis: calc(100% - 48px);
+      }
+
+      .composer-options {
+        order: 3;
+        flex: 1 1 100%;
+        justify-content: space-between;
+        gap: 4px;
+      }
+
+      .composer-options select {
+        width: 84px;
+      }
+
+      .composer-options input[type="date"] {
+        width: 118px;
+      }
+
+      .composer-options input[type="time"] {
+        width: 94px;
       }
 
       .composer-send {
+        order: 2;
         width: 40px;
         height: 40px;
       }
@@ -2914,9 +2910,6 @@
       <path d="m21 3-7.5 18-3.8-7.7L2 9.5 21 3Z"></path>
       <path d="M9.7 13.3 21 3"></path>
     </symbol>
-    <symbol id="i-tija" viewBox="0 0 24 24">
-      <path d="M4 6.5h16M9 6.5v13M14 12h6M14 17h4"></path>
-    </symbol>
     <symbol id="i-briefcase" viewBox="0 0 24 24">
       <rect x="3.5" y="7" width="17" height="13" rx="2"></rect>
       <path d="M8.5 7V5.5A1.5 1.5 0 0 1 10 4h4a1.5 1.5 0 0 1 1.5 1.5V7M3.5 12h17M10 12v2h4v-2"></path>
@@ -2948,26 +2941,14 @@
     <!-- # Sidebar navigation -->
     <aside class="sidebar" aria-label="Workspace navigation">
       <header class="sidebar-header">
-        <div class="brand-row">
+        <button class="brand-row" type="button" data-view="today" aria-label="Go to Today" title="Go to Today">
           <span class="brand-mark" aria-hidden="true">
-            <svg class="icon" aria-hidden="true"><use href="#i-tija"></use></svg>
+            <span></span><span></span><span></span><span></span>
           </span>
           <span class="brand-name">Tija</span>
-        </div>
+        </button>
 
       </header>
-
-      <button class="identity-card" id="edit-profile-button" type="button" aria-label="Edit your profile">
-        <div class="avatar" id="profile-avatar" aria-hidden="true">
-          <span id="profile-initials">T</span>
-          <span class="avatar-status"></span>
-        </div>
-        <div class="identity-copy">
-          <strong id="profile-name">Set up your profile</strong>
-          <span id="profile-action-label">Profile setup</span>
-        </div>
-        <svg class="icon" aria-hidden="true"><use href="#i-edit"></use></svg>
-      </button>
 
       <div class="sidebar-label">Tasks</div>
       <nav class="view-nav" aria-label="Task views">
@@ -3094,6 +3075,17 @@
               </button>
             </div>
           </div>
+          <button
+            class="profile-button"
+            id="edit-profile-button"
+            type="button"
+            aria-label="Set up your profile"
+            title="Set up your profile"
+          >
+            <span class="avatar" id="profile-avatar" aria-hidden="true">
+              <span id="profile-initials">T</span>
+            </span>
+          </button>
         </div>
       </header>
 
@@ -3144,6 +3136,16 @@
               placeholder="Add a task… try “Send report on Dec 12 at 11:00”"
               aria-label="Add a task. Press Enter to save or Shift and Enter for a new line."
             ></textarea>
+            <div class="composer-options">
+              <select id="quick-priority" aria-label="Task urgency">
+                <option value="none">Not set</option>
+                <option value="low">Low</option>
+                <option value="medium">Medium</option>
+                <option value="high">High</option>
+              </select>
+              <input id="quick-date" type="date" aria-label="Task date">
+              <input id="quick-time" type="time" aria-label="Task time">
+            </div>
             <button
               class="composer-send"
               id="quick-send-button"
@@ -3153,25 +3155,6 @@
             >
               <svg class="icon" aria-hidden="true"><use href="#i-send"></use></svg>
             </button>
-          </div>
-          <div class="composer-options">
-            <label class="composer-option">
-              <span>Urgency (optional)</span>
-              <select id="quick-priority" aria-label="Task urgency, optional">
-                <option value="none">Not set</option>
-                <option value="low">Low</option>
-                <option value="medium">Medium</option>
-                <option value="high">High</option>
-              </select>
-            </label>
-            <label class="composer-option">
-              <span>Date (optional)</span>
-              <input id="quick-date" type="date" aria-label="Task date, optional">
-            </label>
-            <label class="composer-option">
-              <span>Time (optional)</span>
-              <input id="quick-time" type="time" aria-label="Task time, optional">
-            </label>
           </div>
         </div>
       </footer>
@@ -4163,12 +4146,7 @@
 
       return `
         <div class="focus-page">
-          <section class="focus-pomodoro-card" aria-labelledby="focus-pomodoro-title">
-            <header class="focus-pomodoro-heading">
-              <span>Focus timer</span>
-              <h2 id="focus-pomodoro-title">Pomodoro</h2>
-            </header>
-
+          <section class="focus-pomodoro-card" aria-label="Focus timer">
             <div class="focus-timer-wrap" aria-label="Focus timer">
               <svg class="focus-timer-svg" viewBox="0 0 164 164" aria-hidden="true">
                 <circle class="focus-timer-track" cx="82" cy="82" r="70"></circle>
@@ -4176,7 +4154,6 @@
               </svg>
               <div class="focus-timer-center">
                 <span class="focus-timer-display" id="focus-inline-timer-display">25:00</span>
-                <span class="focus-timer-status" id="focus-inline-timer-status">FOCUS READY</span>
               </div>
             </div>
 
@@ -4185,21 +4162,8 @@
                 ${icon("play", "focus-toggle-icon")}
                 <span class="focus-toggle-label" id="focus-inline-toggle-label">Start focus</span>
               </button>
-              <button
-                class="icon-button focus-reset-button"
-                id="focus-inline-reset-button"
-                type="button"
-                aria-label="Reset focus timer"
-                title="Reset focus timer"
-              >${icon("rotate")}</button>
             </div>
 
-            <div class="focus-presets" aria-label="Focus session duration">
-              <button class="focus-preset" type="button" data-focus-preset="15">15 min</button>
-              <button class="focus-preset" type="button" data-focus-preset="25">25 min</button>
-              <button class="focus-preset" type="button" data-focus-preset="45">45 min</button>
-              <button class="focus-preset" type="button" data-focus-preset="60">60 min</button>
-            </div>
             <div class="focus-interval-config">
               <label class="focus-custom-duration">
                 Focus
@@ -4453,12 +4417,10 @@
     function renderProfile() {
       const profileName = appState.profile.name;
       const avatar = $("#profile-avatar");
-      $("#profile-name").textContent = profileName || "Set up your profile";
-      $("#profile-action-label").textContent = profileName ? "Edit profile" : "Profile setup";
-      $("#edit-profile-button").setAttribute(
-        "aria-label",
-        profileName ? "Edit your profile" : "Set up your profile"
-      );
+      const profileButton = $("#edit-profile-button");
+      const profileAction = profileName ? `Edit profile for ${profileName}` : "Set up your profile";
+      profileButton.setAttribute("aria-label", profileAction);
+      profileButton.title = profileAction;
       document.title = profileName
         ? `Tija | ${pageTitle()} | ${profileName}`
         : `Tija | ${pageTitle()}`;
@@ -5776,6 +5738,11 @@
       ) {
         event.preventDefault();
         return;
+      }
+
+      if (!target.closest("[data-task-row]") && selectedTaskId) {
+        selectedTaskId = null;
+        $$(".task-row.is-selected").forEach(row => row.classList.remove("is-selected"));
       }
 
       const clickedButton = target.closest("button");
