@@ -6249,5 +6249,29 @@
     if (profileSetupRequired) openProfileModal(true);
 
   </script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+    import { getAnalytics, isSupported } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-analytics.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBidwdlAzWjUqtBxU7g-lOj2_OExn0ggN4",
+      authDomain: "physics-formulas-analytics.firebaseapp.com",
+      projectId: "physics-formulas-analytics",
+      storageBucket: "physics-formulas-analytics.firebasestorage.app",
+      messagingSenderId: "824935631123",
+      appId: "1:824935631123:web:a3861bd542ca2c7901f2e6",
+      measurementId: "G-EHG9X22EWP"
+    };
+
+    const firebaseApp = initializeApp(firebaseConfig);
+    isSupported().then(supported => {
+      if (!supported) {
+        console.warn("Firebase Analytics is not supported in this browser.");
+        return;
+      }
+
+      getAnalytics(firebaseApp);
+    });
+  </script>
 </body>
 </html>
