@@ -1318,10 +1318,10 @@
       min-height: 56px;
       padding: 7px 8px 7px 14px;
       flex-wrap: wrap;
-      background: #1E292F;
-      border: 1px solid #3a4d5f;
-      border-radius: 12px;
-      transition: border-color 140ms ease, box-shadow 140ms ease;
+      background: #1e1f20;
+      border: 0;
+      border-radius: 9999px;
+      transition: background 140ms ease, box-shadow 140ms ease;
     }
 
     .composer-input {
@@ -1384,16 +1384,22 @@
       padding: 0 9px;
       color: var(--text-soft);
       color-scheme: dark;
-      background: #1E292F;
-      border: 1px solid #3c4e60;
-      border-radius: 8px;
+      background: transparent;
+      border: 0;
+      border-radius: 9999px;
       font-size: 12px;
-      transition: border-color 140ms ease, box-shadow 140ms ease;
+      transition: background 140ms ease;
+    }
+
+    .composer-options select:hover,
+    .composer-options input:hover,
+    .composer-options select:focus,
+    .composer-options input:focus {
+      background: rgba(255, 255, 255, 0.08);
     }
 
     .composer-options select:focus,
     .composer-options input:focus {
-      border-color: #3c4e60;
       box-shadow: none;
     }
 
