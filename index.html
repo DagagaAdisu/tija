@@ -608,6 +608,7 @@
     }
 
     .topbar {
+      position: relative;
       z-index: 5;
       display: flex;
       align-items: center;
@@ -616,6 +617,71 @@
       padding: 0 24px;
       background: var(--sidebar);
       border-bottom: 1px solid var(--line);
+    }
+
+    .topbar-search-wrap {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: min(420px, calc(100% - 260px));
+      transform: translate(-50%, -50%);
+    }
+
+    .topbar-search-form {
+      display: flex;
+      width: 100%;
+      height: 38px;
+      align-items: center;
+      overflow: hidden;
+      color: var(--muted);
+      background: #1E292F;
+      border: 1px solid #3a4d5f;
+      border-radius: 999px;
+      transition: border-color 140ms ease, box-shadow 140ms ease;
+    }
+
+    .topbar-search-form:focus-within {
+      border-color: #65798b;
+      box-shadow: 0 0 0 1px rgba(177, 234, 219, 0.15);
+    }
+
+    .topbar-search-form input {
+      min-width: 0;
+      height: 100%;
+      flex: 1;
+      padding: 0 16px;
+      color: var(--text);
+      background: transparent;
+      border: 0;
+      outline: 0;
+      font-size: 12px;
+    }
+
+    .topbar-search-form input::placeholder {
+      color: var(--muted);
+    }
+
+    .topbar-search-submit {
+      display: grid;
+      width: 44px;
+      height: 100%;
+      flex: 0 0 auto;
+      place-items: center;
+      background: rgba(255, 255, 255, 0.04);
+      border: 0;
+      border-left: 1px solid #3a4d5f;
+      cursor: pointer;
+      transition: background 140ms ease, color 140ms ease;
+    }
+
+    .topbar-search-submit:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.09);
+    }
+
+    .topbar-search-submit .icon {
+      width: 17px;
+      height: 17px;
     }
 
     .topbar-left {
@@ -1350,7 +1416,6 @@
     }
 
     .modal-backdrop,
-    .search-overlay,
     .focus-backdrop {
       position: fixed;
       z-index: 1000;
@@ -1363,7 +1428,6 @@
     }
 
     .modal-dialog,
-    .search-dialog,
     .focus-dialog {
       width: min(100%, 520px);
       max-height: min(90vh, 760px);
@@ -1567,46 +1631,21 @@
       height: 14px;
     }
 
-    .search-overlay {
-      z-index: 950;
-      align-items: start;
-      padding-top: min(14vh, 120px);
-    }
-
-    .search-dialog {
+    .search-dropdown {
+      position: absolute;
+      z-index: 120;
+      top: calc(100% + 8px);
+      left: 0;
+      right: 0;
       overflow: hidden;
-    }
-
-    .search-input-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 14px;
-      border-bottom: 1px solid #354859;
-    }
-
-    .search-input-row > .icon {
-      width: 17px;
-      height: 17px;
-      color: var(--accent-text);
-    }
-
-    .search-input-row input {
-      min-width: 0;
-      flex: 1;
-      color: var(--text);
-      background: transparent;
-      border: 0;
-      outline: none;
-      font-size: 10px;
-    }
-
-    .search-input-row input::placeholder {
-      color: var(--muted);
+      background: #0f1214;
+      border: 1px solid #405365;
+      border-radius: 12px;
+      box-shadow: 0 16px 44px rgba(0, 0, 0, 0.48);
     }
 
     .search-results {
-      max-height: 420px;
+      max-height: min(420px, calc(100vh - 140px));
       padding: 8px;
       overflow: auto;
     }
@@ -2517,6 +2556,10 @@
         padding: 0 12px;
       }
 
+      .topbar-search-wrap {
+        width: min(420px, calc(100% - 176px));
+      }
+
       .topbar-left {
         gap: 8px;
       }
@@ -3042,6 +3085,36 @@
           </button>
         </div>
 
+        <div class="topbar-search-wrap">
+          <form class="topbar-search-form" id="search-form" role="search">
+            <input
+              id="search-input"
+              type="search"
+              autocomplete="off"
+              placeholder="Search"
+              aria-label="Search tasks, projects, and notes"
+              aria-controls="search-dropdown"
+              aria-expanded="false"
+              aria-keyshortcuts="Control+K"
+            >
+            <button class="topbar-search-submit" type="submit" aria-label="Search">
+              <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
+            </button>
+          </form>
+          <section
+            class="search-dropdown"
+            id="search-dropdown"
+            aria-label="Search results"
+            hidden
+          >
+            <div class="search-results" id="search-results" aria-live="polite"></div>
+            <div class="search-footer">
+              <svg class="icon" aria-hidden="true"><use href="#i-sparkle"></use></svg>
+              <span>Search across your workspace</span>
+            </div>
+          </section>
+        </div>
+
         <div class="topbar-actions">
           <div class="workspace-menu-wrap">
             <button
@@ -3170,21 +3243,6 @@
       aria-modal="true"
       aria-labelledby="modal-title"
     ></section>
-  </div>
-
-  <div class="search-overlay" id="search-overlay" hidden>
-    <section class="search-dialog" role="dialog" aria-modal="true" aria-label="Search your workspace">
-      <div class="search-input-row">
-        <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
-        <input id="search-input" type="search" autocomplete="off" placeholder="Search tasks, projects, and notes">
-        <kbd>ESC</kbd>
-      </div>
-      <div class="search-results" id="search-results"></div>
-      <div class="search-footer">
-        <svg class="icon" aria-hidden="true"><use href="#i-sparkle"></use></svg>
-        <span>Search across your workspace</span>
-      </div>
-    </section>
   </div>
 
   <div class="focus-backdrop" id="focus-backdrop" hidden>
@@ -5197,14 +5255,16 @@
     function openSearch() {
       closeWorkspaceMenu();
       closeContextMenu();
-      $("#search-overlay").hidden = false;
-      $("#search-input").value = "";
-      renderSearchResults("");
-      window.setTimeout(() => $("#search-input").focus(), 20);
+      const input = $("#search-input");
+      $("#search-dropdown").hidden = false;
+      input.setAttribute("aria-expanded", "true");
+      renderSearchResults(input.value);
+      input.focus();
     }
 
     function closeSearch() {
-      $("#search-overlay").hidden = true;
+      $("#search-dropdown").hidden = true;
+      $("#search-input").setAttribute("aria-expanded", "false");
     }
 
     function renderSearchResults(query) {
@@ -5958,7 +6018,20 @@
       }
     });
 
+    $("#search-form").addEventListener("submit", event => {
+      event.preventDefault();
+      openSearch();
+    });
+
+    $("#search-input").addEventListener("focus", () => {
+      $("#search-dropdown").hidden = false;
+      $("#search-input").setAttribute("aria-expanded", "true");
+      renderSearchResults($("#search-input").value);
+    });
+
     $("#search-input").addEventListener("input", event => {
+      $("#search-dropdown").hidden = false;
+      $("#search-input").setAttribute("aria-expanded", "true");
       renderSearchResults(event.target.value);
     });
 
@@ -5966,8 +6039,8 @@
       if (event.target === $("#modal-backdrop")) closeModal();
     });
 
-    $("#search-overlay").addEventListener("click", event => {
-      if (event.target === $("#search-overlay")) closeSearch();
+    document.addEventListener("pointerdown", event => {
+      if (!event.target.closest(".topbar-search-wrap")) closeSearch();
     });
 
     $("#focus-backdrop").addEventListener("click", event => {
@@ -6005,23 +6078,22 @@
       const isEditable = target.matches("input, textarea, select, [contenteditable='true']");
       const isModalOpen =
         !$("#modal-backdrop").hidden ||
-        !$("#search-overlay").hidden ||
         !$("#focus-backdrop").hidden;
 
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
-        if (!isModalOpen || !$("#search-overlay").hidden) openSearch();
+        if (!isModalOpen) openSearch();
         return;
       }
 
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "f") {
         event.preventDefault();
-        if (!isModalOpen || !$("#search-overlay").hidden) openSearch();
+        if (!isModalOpen) openSearch();
         return;
       }
 
       if (event.key === "Escape") {
-        if (!$("#search-overlay").hidden) {
+        if (!$("#search-dropdown").hidden) {
           closeSearch();
           return;
         }
@@ -6231,7 +6303,7 @@
       if (
         !hasInlineEditor &&
         $("#modal-backdrop").hidden &&
-        $("#search-overlay").hidden &&
+        $("#search-dropdown").hidden &&
         $("#focus-backdrop").hidden
       ) {
         renderTasks();
