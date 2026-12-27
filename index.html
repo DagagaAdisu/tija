@@ -957,7 +957,7 @@
 
     .task-row {
       display: grid;
-      grid-template-columns: 24px minmax(0, 1fr) 32px;
+      grid-template-columns: 40px minmax(0, 1fr) 32px;
       align-items: center;
       gap: 12px;
       min-height: 64px;
@@ -991,31 +991,52 @@
     }
 
     .task-check {
+      position: relative;
       display: grid;
-      width: 20px;
-      height: 20px;
+      width: 40px;
+      height: 40px;
+      padding: 0;
       place-items: center;
       color: #fff;
+      background: transparent;
+      border: 0;
+      border-radius: 50%;
+      cursor: pointer;
+      transition: transform 140ms ease;
+    }
+
+    .task-check::before {
+      position: absolute;
+      inset: 0;
+      width: 20px;
+      height: 20px;
+      margin: auto;
+      box-sizing: border-box;
+      content: "";
       background: #1E292F;
       border: 1.5px solid #8392a0;
       border-radius: 50%;
-      cursor: pointer;
-      transition: background 140ms ease, border-color 140ms ease, transform 140ms ease;
+      transition: background 140ms ease, border-color 140ms ease;
     }
 
     .task-check:hover {
-      border-color: var(--accent-text);
       transform: scale(1.06);
     }
 
-    .task-check.checked {
+    .task-check:hover::before {
+      border-color: var(--accent-text);
+    }
+
+    .task-check.checked::before {
       background: #347e65;
       border-color: var(--good);
     }
 
     .task-check .icon {
-      width: 11px;
-      height: 11px;
+      position: relative;
+      z-index: 1;
+      width: 15px;
+      height: 15px;
       stroke-width: 2.4;
     }
 
@@ -1312,26 +1333,34 @@
     }
 
     .composer-card {
-      display: flex;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      grid-template-areas: "input options send";
       align-items: center;
-      gap: 8px;
-      min-height: 56px;
-      padding: 7px 8px 7px 14px;
-      flex-wrap: wrap;
-      background: #1e1f20;
-      border: 0;
-      border-radius: 9999px;
-      transition: background 140ms ease, box-shadow 140ms ease;
+      gap: 10px;
+      min-height: 68px;
+      padding: 10px 12px 10px 18px;
+      background: #171c1d;
+      border: 1px solid #303b39;
+      border-radius: 20px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.2);
+      transition: border-color 160ms ease, box-shadow 160ms ease;
+    }
+
+    .composer-card:focus-within {
+      border-color: rgba(235, 255, 220, 0.42);
+      box-shadow: 0 0 0 3px rgba(235, 255, 220, 0.08), 0 12px 32px rgba(0, 0, 0, 0.2);
     }
 
     .composer-input {
+      grid-area: input;
       display: block;
       width: 100%;
       min-width: 0;
-      min-height: 40px;
+      min-height: 44px;
       max-height: 120px;
-      flex: 1 1 280px;
-      padding: 9px 2px 7px;
+      align-self: center;
+      padding: 9px 2px;
       overflow-y: auto;
       color: var(--text);
       background: transparent;
@@ -1339,7 +1368,7 @@
       outline: none;
       resize: none;
       font-size: 14px;
-      line-height: 1.45;
+      line-height: 1.5;
     }
 
     .composer-input::placeholder {
@@ -1347,30 +1376,37 @@
     }
 
     .composer-send {
+      grid-area: send;
       display: grid;
-      width: 40px;
-      height: 40px;
+      width: 44px;
+      height: 44px;
       flex: 0 0 auto;
       place-items: center;
       color: var(--accent-ink);
       background: var(--accent);
-      border: 1px solid rgba(32, 48, 39, 0.18);
-      border-radius: 9px;
+      border: 1px solid rgba(32, 48, 39, 0.24);
+      border-radius: 14px;
       cursor: pointer;
-      transition: background 140ms ease, transform 140ms ease;
+      transition: background 140ms ease, transform 140ms ease, box-shadow 140ms ease;
     }
 
     .composer-send:hover {
       background: var(--accent-hover);
+      box-shadow: 0 4px 12px rgba(235, 255, 220, 0.16);
       transform: translateY(-1px);
     }
 
+    .composer-send:active {
+      transform: translateY(0);
+    }
+
     .composer-send .icon {
-      width: 15px;
-      height: 15px;
+      width: 17px;
+      height: 17px;
     }
 
     .composer-options {
+      grid-area: options;
       display: flex;
       align-items: center;
       flex-wrap: wrap;
@@ -1380,33 +1416,27 @@
 
     .composer-options select,
     .composer-options input {
-      min-height: 40px;
-      padding: 0 9px;
+      min-height: 42px;
+      padding: 0 10px;
       color: var(--text-soft);
       color-scheme: dark;
-      background: transparent;
-      border: 0;
-      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.035);
+      border-radius: 12px;
       font-size: 12px;
-      transition: background 140ms ease;
+      transition: background 140ms ease, border-color 140ms ease;
     }
 
     .composer-options select:hover,
-    .composer-options input:hover,
-    .composer-options select:focus,
-    .composer-options input:focus {
+    .composer-options input:hover {
       background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.1);
     }
 
     .composer-options select:focus,
     .composer-options input:focus {
-      box-shadow: none;
-    }
-
-    .composer-input:focus-visible,
-    .composer-options select:focus-visible,
-    .composer-options input:focus-visible {
-      outline: none;
+      border-color: rgba(235, 255, 220, 0.3);
+      background: rgba(255, 255, 255, 0.08);
     }
 
     .composer-options select {
@@ -2512,6 +2542,15 @@
         padding-right: 20px;
         padding-left: 20px;
       }
+
+      .composer-card {
+        grid-template-columns: minmax(0, 1fr) 44px;
+        grid-template-areas:
+          "input input"
+          "options send";
+        gap: 8px 10px;
+        padding: 12px;
+      }
     }
 
     @media (max-width: 700px) {
@@ -2625,8 +2664,18 @@
       }
 
       .task-check {
-        width: 40px;
-        height: 40px;
+        width: 44px;
+        height: 44px;
+      }
+
+      .task-check::before {
+        width: 16px;
+        height: 16px;
+      }
+
+      .task-check .icon {
+        width: 11px;
+        height: 11px;
       }
 
       .task-menu-button {
@@ -2667,39 +2716,51 @@
       }
 
       .composer-card {
-        min-height: 56px;
-        gap: 8px 6px;
-        padding: 8px;
+        grid-template-columns: minmax(0, 1fr) 44px;
+        grid-template-areas:
+          "input send"
+          "options options";
+        min-height: 0;
+        border-radius: 18px;
       }
 
       .composer-input {
-        order: 1;
-        flex-basis: calc(100% - 48px);
+        min-height: 44px;
       }
 
       .composer-options {
-        order: 3;
-        flex: 1 1 100%;
-        justify-content: space-between;
-        gap: 4px;
+        display: grid;
+        grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.2fr) minmax(0, 0.9fr);
+        width: 100%;
+        min-width: 0;
+        gap: 6px;
+      }
+
+      .composer-options select,
+      .composer-options input {
+        width: 100%;
+        min-width: 0;
+        min-height: 42px;
+        padding-right: 6px;
+        padding-left: 6px;
+        font-size: 11px;
       }
 
       .composer-options select {
-        width: 84px;
+        width: 100%;
       }
 
       .composer-options input[type="date"] {
-        width: 118px;
+        width: 100%;
       }
 
       .composer-options input[type="time"] {
-        width: 94px;
+        width: 100%;
       }
 
       .composer-send {
-        order: 2;
-        width: 40px;
-        height: 40px;
+        width: 44px;
+        height: 44px;
       }
 
       .view-link,
@@ -3212,7 +3273,7 @@
               id="quick-input"
               rows="1"
               maxlength="600"
-              placeholder="Add a task… try “Send report on Dec 12 at 11:00”"
+              placeholder="Add task"
               aria-label="Add a task. Press Enter to save or Shift and Enter for a new line."
             ></textarea>
             <div class="composer-options">
@@ -5996,6 +6057,7 @@
       resizeComposer();
       saveDraft();
     });
+    window.addEventListener("resize", resizeComposer);
 
     $("#quick-input").addEventListener("keydown", event => {
       if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
